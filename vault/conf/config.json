@@ -66,8 +66,7 @@
 					"name": "client_secret_4",
 					"env": "REDDIT_CLIENT_SECRET_4",
 					"default": ""
-				}
-				,
+				},
 				{
 					"name": "session_5",
 					"env": "REDDIT_SESSION_5",
@@ -353,6 +352,14 @@
 					"read"
 				]
 			}
+		},
+		{
+			"name": "postgres-exporter",
+			"paths": {
+				"database": [
+					"read"
+				]
+			}
 		}
 	],
 	"roles": [
@@ -402,6 +409,12 @@
 			"name": "database",
 			"token_policies": [
 				"database"
+			]
+		},
+		{
+			"name": "postgres-exporter",
+			"token_policies": [
+				"postgres-exporter"
 			]
 		}
 	]

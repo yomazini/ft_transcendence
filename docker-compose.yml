@@ -317,10 +317,15 @@ services:
 
   postgres-exporter:
     container_name: postgres-exporter
-    image: prometheuscommunity/postgres-exporter:v0.20.1
-    environment:
-      DATA_SOURCE_NAME: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}?sslmode=disable
-    depends_on: [postgres]
+    image: postgres-exporter
+    build: ./postgres-exporter
+    volumes:
+      - "./vault/creds/postgres-exporter:/run/vault:ro"
+    depends_on:
+      vault:
+        condition: service_healthy
+      postgres:
+        condition: service_started
     networks: [ft_network]
     restart: unless-stopped
 
