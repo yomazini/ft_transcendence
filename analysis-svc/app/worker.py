@@ -97,7 +97,9 @@ async def process_job(job, token):
                     embedding=embedding,
                 )
 
-        report_data = await synthesize_full_report(job_row, summary, scored)
+        report_data = await synthesize_full_report(
+            job_row, summary, scored, allow_fallback=is_final
+        )
         report_id = str(uuid.uuid4())
 
         await insert_report(

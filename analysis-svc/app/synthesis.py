@@ -1,4 +1,5 @@
 import logging
+import re
 from typing import Any
 
 from .canvas import build_synthesis_prompt
@@ -7,6 +8,25 @@ from .llm import LLMError, call_openrouter_json
 logger = logging.getLogger("analysis-synthesis")
 
 MIN_COMMENTS_FOR_REPORT = 3
+
+FACTOR_KEYWORDS: dict[str, list[str]] = {
+    "price": ["price", "prices", "pricing", "cost", "costs", "expensive", "cheap", "budget", "pay", "paid", "overpriced"],
+    "support": ["support", "customer service", "help desk", "refund", "warranty", "respond", "response time"],
+    "features": ["feature", "features", "tool", "tools", "import", "export", "api", "webhook", "integration"],
+    "reliability": ["crash", "crashes", "bug", "bugs", "issue", "issues", "broken", "slow", "sync", "fails", "failed", "defect"],
+    "privacy": ["privacy", "private", "security", "secure", "tracking", "telemetry", "transparency", "spyware"],
+    "ux_design": ["dark mode", "ui", "ux", "design", "interface", "layout", "usability", "intuitive"],
+}
+
+FACTOR_PATTERNS: dict[str, re.Pattern[str]] = {
+    factor: re.compile(r"\b(?:" + "|".join(re.escape(kw) for kw in kws) + r")\b", re.IGNORECASE)
+    for factor, kws in FACTOR_KEYWORDS.items()
+}
+
+AI_UNAVAILABLE_NOTE = (
+    "The AI service was unavailable, so this report was built from the sentiment "
+    "scores only: no AI-written SWOT, strategy or feature ideas."
+)
 
 
 def synthesize_swot(sentiment_summary: dict, scored_comments: list[dict]) -> dict:
@@ -47,13 +67,12 @@ def synthesize_swot(sentiment_summary: dict, scored_comments: list[dict]) -> dic
         threats.append(
             f"Negative sentiment at {sentiment_summary['negative_ratio']:.0%} — risk of churn."
         )
-    threats.append("Open-source alternatives mentioned — price competition is real.")
 
     return {
         "strengths": strengths or ["No strong positive signals detected."],
         "weaknesses": weaknesses or ["No major complaints detected."],
         "opportunities": opportunities,
-        "threats": threats,
+        "threats": threats or ["No clear external threat detected in the comments."],
         "subjectivity_breakdown": {
             "avg_subjectivity": sentiment_summary.get("avg_subjectivity", 0.0),
             "fact_count": sentiment_summary.get("fact_count", 0),
@@ -72,20 +91,9 @@ def synthesize_blue_ocean(sentiment_summary: dict, scored_comments: list[dict]) 
         "ux_design": {"importance": 0, "satisfaction": 0.0},
     }
 
-    # NOTE later enhancement ==> those still hardcoded for now later thinking about some semantic approach like jev return typesafe answr
-    keywords = {
-        "price": ["price", "pricing", "cost", "expensive", "free", "budget", "pay"],
-        "support": ["support", "help", "respond", "customer service", "fix"],
-        "features": ["feature", "tool", "import", "export", "api", "webhook"],
-        "reliability": ["crash", "bug", "issue", "broken", "slow", "sync"],
-        "privacy": ["privacy", "data", "security", "server", "transparency"],
-        "ux_design": ["dark mode", "keyboard", "ui", "ux", "design", "interface"],
-    }
-
     for comment in scored_comments:
-        text_lower = comment["text"].lower()
-        for factor, kws in keywords.items():
-            if any(kw in text_lower for kw in kws):
+        for factor, pattern in FACTOR_PATTERNS.items():
+            if pattern.search(comment["text"]):
                 factors[factor]["importance"] += 1
                 factors[factor]["satisfaction"] += comment["compound"]
 
@@ -183,10 +191,29 @@ def _insufficient_report(comment_count: int) -> dict[str, Any]:
     }
 
 
+def _rule_based_report(
+    sentiment_summary: dict,
+    fallback_swot: dict,
+    fallback_bo: dict,
+) -> dict[str, Any]:
+    conclusion = generate_conclusion(sentiment_summary, fallback_swot)
+    return {
+        "swot": {**fallback_swot, "notes": AI_UNAVAILABLE_NOTE},
+        "blue_ocean": {
+            "factors": fallback_bo["factors"],
+            "strategy": fallback_bo["strategy"],
+            "features": [],
+            "weakest_suggestion": "",
+        },
+        "conclusion": f"{AI_UNAVAILABLE_NOTE} {conclusion}",
+    }
+
+
 async def synthesize_full_report(
     job: dict | None,
     sentiment_summary: dict,
     scored_comments: list[dict],
+    allow_fallback: bool = False,
 ) -> dict[str, Any]:
     if len(scored_comments) < MIN_COMMENTS_FOR_REPORT:
         logger.warning("Not enough comments for a report: %d", len(scored_comments))
@@ -196,7 +223,13 @@ async def synthesize_full_report(
     fallback_bo = synthesize_blue_ocean(sentiment_summary, scored_comments)
 
     prompt = build_synthesis_prompt(job, scored_comments)
-    llm_result = await call_openrouter_json(prompt, max_tokens=3072, temperature=0.3)
+    try:
+        llm_result = await call_openrouter_json(prompt, max_tokens=3072, temperature=0.3)
+    except LLMError:
+        if not allow_fallback:
+            raise
+        logger.warning("LLM failed on the last attempt, using the rule-based report")
+        return _rule_based_report(sentiment_summary, fallback_swot, fallback_bo)
 
     if (
         isinstance(llm_result, dict)
@@ -250,5 +283,8 @@ async def synthesize_full_report(
             "conclusion": conclusion,
         }
 
+    if allow_fallback:
+        logger.warning("LLM report unusable on the last attempt, using the rule-based report")
+        return _rule_based_report(sentiment_summary, fallback_swot, fallback_bo)
     logger.error("LLM synthesis returned an unusable report")
     raise LLMError("LLM returned an unusable report", 502)
