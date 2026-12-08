@@ -154,8 +154,9 @@ export class BackupsService {
 		try {
 			await this.createBackup();
 			this.metrics.lastBackup.set(Date.now() / 1000);
-			this.metrics.backupTotale.inc();
+			this.metrics.backupTotale.inc({ result: "success" });
 		} catch (err) {
+			this.metrics.backupTotale.inc({ result: "failure" });
 			this.logger.error("Scheduled backup failed", err);
 		} finally {
 			this.metrics.backupDuration.observe(

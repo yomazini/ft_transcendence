@@ -1,6 +1,7 @@
 import {
   Counter,
   collectDefaultMetrics,
+  Gauge,
   Histogram,
   register,
 } from 'prom-client';
@@ -29,6 +30,11 @@ export const jobCreated = new Counter({
 export const wsConnections = new Counter({
   name: 'gateway_ws_connections_total',
   help: 'WebSocket connections',
+});
+
+export const wsActive = new Gauge({
+  name: 'gateway_ws_connections_active',
+  help: 'WebSocket connections open right now',
 });
 
 export { register };

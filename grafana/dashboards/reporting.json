@@ -43,8 +43,8 @@
   "panels": [
     {
       "id": 9,
-      "title": "Total export by format",
-      "description": "Exports today by format",
+      "title": "Exports by format (24 h)",
+      "description": "CSV / Excel / JSON exports in the last 24 h.",
       "links": [],
       "type": "stat",
       "pluginVersion": "13.2.4",
@@ -103,8 +103,8 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum by (format) (reporting_exports_total)",
-          "legendFormat": "__auto",
+          "expr": "sum by (format) (increase(reporting_exports_total[24h]))",
+          "legendFormat": "{{format}}",
           "range": true,
           "hide": false,
           "refId": "A"
@@ -114,8 +114,8 @@
     },
     {
       "id": 7,
-      "title": "response time",
-      "description": "",
+      "title": "p95 response time by route (ms)",
+      "description": "95% of reporting requests were faster than this.",
       "links": [],
       "type": "timeseries",
       "pluginVersion": "13.2.4",
@@ -184,7 +184,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "ms"
         },
         "overrides": []
       },
@@ -209,7 +210,7 @@
           },
           "editorMode": "code",
           "expr": "1000 * histogram_quantile(\n  0.95,\n  sum by (le, route) (\n    rate(reporting_http_request_duration_seconds_bucket[5m])\n  )\n)",
-          "legendFormat": "__auto",
+          "legendFormat": "{{route}}",
           "range": true,
           "hide": false,
           "refId": "A"
@@ -219,8 +220,8 @@
     },
     {
       "id": 10,
-      "title": "Backup duration",
-      "description": "time that takes by backup",
+      "title": "Average backup duration (24 h)",
+      "description": "Total backup seconds / number of backups, last 24 h.",
       "links": [],
       "type": "timeseries",
       "pluginVersion": "13.2.4",
@@ -285,7 +286,8 @@
                 "value": 80
               }
             ]
-          }
+          },
+          "unit": "s"
         },
         "overrides": []
       },
@@ -320,7 +322,7 @@
     },
     {
       "id": 8,
-      "title": "Number of HTTP requests by route",
+      "title": "HTTP requests by route (24 h)",
       "description": "",
       "links": [],
       "type": "timeseries",
@@ -410,8 +412,8 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(increase(reporting_http_request_duration_seconds_sum[1d]))\n/\nsum(increase(reporting_http_request_duration_seconds_count[1d]))",
-          "legendFormat": "__auto",
+          "expr": "sum by (route) (increase(reporting_http_request_duration_seconds_count[1d]))",
+          "legendFormat": "{{route}}",
           "range": true,
           "hide": false,
           "refId": "A"
@@ -421,8 +423,8 @@
     },
     {
       "id": 11,
-      "title": "Failed backups",
-      "description": "backups that failed by it results",
+      "title": "Failed backups (24 h)",
+      "description": "Scheduled backups that failed in the last 24 h. Should be 0.",
       "links": [],
       "type": "stat",
       "pluginVersion": "13.2.4",
@@ -481,8 +483,8 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum by (result) (increase(reporting_backups_total[1d]))",
-          "legendFormat": "__auto",
+          "expr": "sum(increase(reporting_backups_total{result=\"failure\"}[1d])) or vector(0)",
+          "legendFormat": "failed",
           "range": true,
           "hide": false,
           "refId": "A"

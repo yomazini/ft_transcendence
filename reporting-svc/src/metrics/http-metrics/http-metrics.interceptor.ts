@@ -46,7 +46,7 @@ export class HttpMetricsInterceptor implements NestInterceptor {
 				};
 				const duration = (performance.now() - start) / 1000;
 				this.metrics.httpRequests.inc(labels);
-				this.metrics.httpDuration.observe(duration);
+				this.metrics.httpDuration.observe(labels, duration);
 			}),
 		);
 		return finale;

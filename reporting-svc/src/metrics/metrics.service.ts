@@ -25,7 +25,8 @@ export class MetricsService {
 	readonly httpDuration = new Histogram({
 		name: "reporting_http_request_duration_seconds",
 		help: "HTTP request duration in seconds",
-		buckets: [],
+		labelNames: ["method", "route", "status"],
+		buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
 		registers: [this.register],
 	});
 
@@ -45,7 +46,7 @@ export class MetricsService {
 	readonly backupDuration = new Histogram({
 		name: "reporting_backup_duration_seconds",
 		help: "the backup duraion",
-		buckets: [],
+		buckets: [0.5, 1, 2, 5, 10, 30, 60, 120, 300],
 		registers: [this.register],
 	});
 

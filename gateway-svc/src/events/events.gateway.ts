@@ -10,7 +10,7 @@ import { Server, Socket } from 'socket.io';
 import Redis from 'ioredis';
 import { DatabaseService } from '../database/database.service';
 import { JwtService } from '@nestjs/jwt';
-import { wsConnections } from '../metrics/metrics';
+import { wsActive, wsConnections } from '../metrics/metrics';
 
 @WebSocketGateway({
   cors: {
@@ -104,6 +104,7 @@ export class EventsGateway
       client.data.user = payload;
       await client.join(payload.org_id);
       wsConnections.inc();
+      wsActive.inc();
       this.logger.log(`Client connected: ${client.id}`);
     } catch {
       client.disconnect();
@@ -111,6 +112,9 @@ export class EventsGateway
   }
 
   handleDisconnect(client: Socket) {
+    if (client.data.user) {
+      wsActive.dec();
+    }
     this.logger.log(`Client disconnected: ${client.id}`);
   }
 

@@ -76,17 +76,18 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "sum(rate(gateway_jobs_created_total[5m]))",
+          "expr": "60 * sum(rate(gateway_jobs_created_total[5m]))",
           "legendFormat": "",
           "range": true,
           "refId": "A"
         }
-      ]
+      ],
+      "description": "Jobs started per minute, averaged over 5 min (rate is per second, so \u00d7 60)."
     },
     {
       "id": 2,
       "type": "timeseries",
-      "title": "WebSocket connections (total)",
+      "title": "WebSocket connections (open now)",
       "datasource": {
         "type": "prometheus",
         "uid": "PBFA97CFB590B2093"
@@ -125,12 +126,24 @@
             "uid": "PBFA97CFB590B2093"
           },
           "editorMode": "code",
-          "expr": "gateway_ws_connections_total",
-          "legendFormat": "",
+          "expr": "gateway_ws_connections_active",
+          "legendFormat": "open now",
           "range": true,
           "refId": "A"
+        },
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "PBFA97CFB590B2093"
+          },
+          "editorMode": "code",
+          "expr": "gateway_ws_connections_total",
+          "legendFormat": "opened since start",
+          "range": true,
+          "refId": "B"
         }
-      ]
+      ],
+      "description": "open now = gauge (+1 on connect, -1 on disconnect); opened since start = counter."
     },
     {
       "id": 3,
