@@ -7,17 +7,17 @@ import {
 
 const faqs = [
   {
-    question: "What is InsightFlow?",
+    question: "What is RedditLens?",
     answer:
-      "InsightFlow is an AI-powered platform that analyzes Reddit discussions to help founders, startups, and product teams understand customer feedback, competitor weaknesses, and market trends.",
+      "RedditLens is an AI-powered platform that analyzes Reddit discussions to help founders, startups, and product teams understand customer feedback, competitor weaknesses, and market trends.",
   },
   {
-    question: "How does InsightFlow collect data?",
+    question: "How does RedditLens collect data?",
     answer:
-      "InsightFlow gathers publicly available Reddit posts and comments related to your search keywords, then uses AI to organize, summarize, and analyze the information into actionable insights.",
+      "RedditLens gathers publicly available Reddit posts and comments related to your search keywords, then uses AI to organize, summarize, and analyze the information into actionable insights.",
   },
   {
-    question: "Who is InsightFlow for?",
+    question: "Who is RedditLens for?",
     answer:
       "It's designed for founders, product managers, marketers, researchers, and anyone who wants to make data-driven product decisions without spending hours reading Reddit threads.",
   },
@@ -29,7 +29,7 @@ const faqs = [
   {
     question: "Do I need AI or technical knowledge?",
     answer:
-      "No. InsightFlow is built for everyone. Just enter a keyword or competitor, and the platform handles the analysis automatically.",
+      "No. RedditLens is built for everyone. Just enter a keyword or competitor, and the platform handles the analysis automatically.",
   },
   {
     question: "Can I export my reports?",
@@ -59,7 +59,7 @@ export function FAQSection() {
           </h2>
 
           <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Everything you need to know before getting started with InsightFlow.
+            Everything you need to know before getting started with RedditLens.
           </p>
 
         </div>

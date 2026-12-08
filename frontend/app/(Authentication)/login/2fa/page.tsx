@@ -87,7 +87,7 @@ export default function TwoFactorPage() {
                     title="Two-factor authentication"
                     description={useRecovery
                         ? "Enter one of the recovery codes you saved when you turned on 2FA. Each code works once."
-                        : "Open your authenticator app and enter the 6-digit code for InsightFlow."}
+                        : "Open your authenticator app and enter the 6-digit code for RedditLens."}
                 />
                 <form className="space-y-6" onSubmit={handleSubmit} noValidate>
                     <div className="space-y-2">

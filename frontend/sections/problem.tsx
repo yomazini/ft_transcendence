@@ -92,7 +92,7 @@ export function ProblemSection() {
               </h3>
 
               <p className="mt-4 leading-7 text-muted-foreground">
-                InsightFlow AI reads Reddit so you don&apos;t have to — so
+                RedditLens AI reads Reddit so you don&apos;t have to — so
                 you can focus on building better products instead of
                 reading comments.
               </p>

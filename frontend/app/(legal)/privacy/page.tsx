@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | InsightFlow",
-  description: "Privacy Policy for InsightFlow (v1.0).",
+  title: "Privacy Policy | RedditLens",
+  description: "Privacy Policy for RedditLens (v1.0).",
 };
 
 const CONTACT_EMAIL = "norehamza31@gmail.com";
@@ -102,14 +102,14 @@ export default function PrivacyPage() {
         </h1>
 
         <p className="text-sm">
-          InsightFlow · Version 1.0 · Last updated: 24 October 2026
+          RedditLens · Version 1.0 · Last updated: 24 October 2026
         </p>
       </header>
 
       <div className="space-y-12">
         <Section n={1} title="Who is responsible">
           <p>
-            InsightFlow is a student project built by a team of five students
+            RedditLens is a student project built by a team of five students
             at 1337 (42 Network) for the ft_transcendence project. The team is
             responsible for the personal data processed by the Service.
             Contact: <Mail />.

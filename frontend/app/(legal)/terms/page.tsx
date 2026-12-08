@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 
 export const metadata: Metadata = {
-  title: "Terms of Service | InsightFlow",
-  description: "Terms of Service for InsightFlow (v1.0).",
+  title: "Terms of Service | RedditLens",
+  description: "Terms of Service for RedditLens (v1.0).",
 };
 
 const CONTACT_EMAIL = "norehamza31@gmail.com";
@@ -55,14 +55,14 @@ export default function TermsPage() {
           Terms of Service
         </h1>
         <p className="text-sm">
-          InsightFlow · Version 1.0 · Last updated: 24 October 2026
+          RedditLens · Version 1.0 · Last updated: 24 October 2026
         </p>
       </header>
 
       <div className="space-y-12">
         <Section n={1} title="Who we are">
           <p>
-            InsightFlow (&quot;the Service&quot;, &quot;we&quot;) is a
+            RedditLens (&quot;the Service&quot;, &quot;we&quot;) is a
             student project built by a team of five students at 1337 (42
             Network) as part of the 42 curriculum (project ft_transcendence).
             It is a learning project, not a company. You can reach us at{" "}
@@ -80,7 +80,7 @@ export default function TermsPage() {
 
         <Section n={3} title="What the Service does">
           <p>
-            InsightFlow lets you collect public discussions from Reddit about
+            RedditLens lets you collect public discussions from Reddit about
             a keyword, a subreddit, a post or a user, analyse their sentiment,
             and receive reports (SWOT analysis, Blue Ocean strategy canvas)
             generated with the help of an AI language model. You can export
@@ -146,11 +146,11 @@ export default function TermsPage() {
             Organization Admins may cancel their subscription at any time.
             Upon cancellation, the organization will automatically return
             to the Free plan, and all Free plan limitations will apply.
-            InsightFlow will not charge any cancellation fees or future
+            RedditLens will not charge any cancellation fees or future
             subscription payments for the canceled subscription.
           </p>
           <p>
-            InsightFlow does not currently support automated refund
+            RedditLens does not currently support automated refund
             processing. Canceling a subscription does not automatically
             result in a refund for previous payments.
           </p>

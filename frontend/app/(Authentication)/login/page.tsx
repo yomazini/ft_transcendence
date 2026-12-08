@@ -64,7 +64,7 @@ export default function LoginPage() {
 			<AuthCard>
 				<AuthHeader
 					title="Welcome Back"
-					description="Sign in to your InsightFlow account to continue."
+					description="Sign in to your RedditLens account to continue."
 				/>
 				<form className="space-y-6" onSubmit={handleSubmit} noValidate>
 					{/* email */}

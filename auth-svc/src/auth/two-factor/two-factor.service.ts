@@ -37,7 +37,7 @@ export class TwoFactorService {
 			data: { two_factor_secret: secret },
 		});
 
-		const otpauth_url = authenticator.keyuri(user.email, 'InsightFlow', secret);
+		const otpauth_url = authenticator.keyuri(user.email, 'RedditLens', secret);
 
 		const qrcode = await QRCode.toDataURL(otpauth_url);
 

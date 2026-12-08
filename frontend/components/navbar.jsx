@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronDown, LogOut, Menu } from "lucide-react";
+import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "./dashboard/layout/theme-toggle";
@@ -52,13 +53,7 @@ export function Navbar() {
         {/* Logo */}
 
         <Link href="/" className="flex shrink-0 items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary font-bold text-primary-foreground">
-            I
-          </div>
-
-          <span className="text-base font-bold sm:text-lg">
-            InsightFlow
-          </span>
+          <Logo className="text-base sm:text-lg" markClassName="h-9 w-9" />
         </Link>
 
         {/* Desktop Navigation */}

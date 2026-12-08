@@ -19,7 +19,7 @@ export function FinalCTASection() {
 
           <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
             Stop spending hours reading Reddit threads.
-            Let InsightFlow analyze customer conversations,
+            Let RedditLens analyze customer conversations,
             uncover market opportunities, and deliver actionable
             insights in minutes.
           </p>

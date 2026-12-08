@@ -1,4 +1,5 @@
 import Link from "next/link"
+import { Logo } from "@/components/brand/logo";
 import { ReactNode } from "react"
 
 interface AuthLayoutProps {
@@ -33,9 +34,7 @@ export function AuthLayout({
             {/* Logo */}
             <div>
               <Link href={"/"} >
-                <h1 className="text-2xl font-bold">
-                  InsightFlow
-                </h1>
+                <Logo className="text-2xl" markClassName="h-9 w-9" />
               </Link>
             </div>
 
@@ -58,7 +57,7 @@ export function AuthLayout({
 
             {/* Bottom */}
             <p className="text-sm text-white/60">
-              Social intelligence powered by InsightFlow
+              Social intelligence powered by RedditLens
             </p>
 
           </div>
@@ -72,7 +71,7 @@ export function AuthLayout({
             {children}
 
             <p className="mt-8 text-center text-sm text-muted-foreground">
-              © {new Date().getFullYear()} InsightFlow. All rights reserved.
+              © {new Date().getFullYear()} RedditLens. All rights reserved.
             </p>
 
           </div>

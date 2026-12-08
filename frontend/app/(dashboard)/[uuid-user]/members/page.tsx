@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Identicon } from "@/components/brand/identicon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Trash2, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -131,6 +132,7 @@ export default function MembersPage() {
 							const isMe = member.id === me?.id;
 							return (
 								<li key={member.id} className="flex items-center gap-3 py-4 text-sm">
+									<Identicon seed={member.id} size={32} />
 									<span className="min-w-0 flex-1 truncate font-medium text-zinc-900 dark:text-zinc-100">
 										{member.email}
 										{isMe && <span className="ml-2 text-xs font-normal text-orange-600 dark:text-orange-400">(you)</span>}

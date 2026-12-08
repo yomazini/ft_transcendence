@@ -120,11 +120,11 @@ export default function TwoFactor({ enabled }: { enabled: boolean }) {
 
 	function downloadCodes() {
 		if (!recoveryCodes) return;
-		const text = `InsightFlow recovery codes\nEach code works once.\n\n${recoveryCodes.join("\n")}\n`;
+		const text = `RedditLens recovery codes\nEach code works once.\n\n${recoveryCodes.join("\n")}\n`;
 		const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
 		const link = document.createElement("a");
 		link.href = url;
-		link.download = "insightflow-recovery-codes.txt";
+		link.download = "redditlens-recovery-codes.txt";
 		link.click();
 		URL.revokeObjectURL(url);
 	}

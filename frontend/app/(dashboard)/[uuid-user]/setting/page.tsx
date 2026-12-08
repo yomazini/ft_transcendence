@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Identicon } from "@/components/brand/identicon";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { Eye, EyeOff, Mail, Lock, Download, Trash2 } from "lucide-react";
@@ -44,7 +45,6 @@ export default function SettingsProfile() {
 	const [showNew, setShowNew] = useState(false);
 	const [showConfirm, setShowConfirm] = useState(false);
 
-	const initials = currentEmail.slice(0, 2).toUpperCase();
 
 	async function handleEmailUpdate() {
 		setEmailNotice("");
@@ -174,9 +174,7 @@ export default function SettingsProfile() {
 
 					{/* Avatar */}
 					<div className="mt-6 flex items-center gap-4">
-						<div className="flex h-16 w-16 items-center justify-center rounded-full bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 text-lg font-semibold text-white">
-							{initials}
-						</div>
+						<Identicon seed={user?.id ?? currentEmail} size={64} label="Your avatar" />
 
 						<div>
 							<p className="font-medium text-zinc-900 dark:text-zinc-100">{currentEmail}</p>
@@ -391,7 +389,7 @@ export default function SettingsProfile() {
 					<div>
 						<Label>Export my data</Label>
 						<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-							Download everything InsightFlow stores about you as a JSON file.
+							Download everything RedditLens stores about you as a JSON file.
 						</p>
 					</div>
 

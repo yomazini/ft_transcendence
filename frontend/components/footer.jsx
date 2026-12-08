@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Logo } from "@/components/brand/logo";
 
 const product = [
   { label: "Features", href: "/#features" },
@@ -31,9 +32,9 @@ export function FooterSection() {
 
             <Link
               href="/"
-              className="text-2xl font-bold"
+              className="text-2xl"
             >
-              InsightFlow
+              <Logo markClassName="h-8 w-8" />
             </Link>
 
             <p className="mt-6 max-w-sm leading-7 text-muted-foreground">
@@ -134,7 +135,7 @@ export function FooterSection() {
           <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
 
             <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} InsightFlow.
+              © {new Date().getFullYear()} RedditLens.
               All rights reserved.
             </p>
 
@@ -145,7 +146,7 @@ export function FooterSection() {
           <div className="mt-8 text-center">
 
             <p className="text-sm text-muted-foreground">
-              Made with ❤️ by the InsightFlow Team.
+              Made with ❤️ by the RedditLens Team.
             </p>
 
           </div>

@@ -1,5 +1,7 @@
 import { ChatMessage, Citation } from "@/types/chat";
-import { Bot, User, FileText } from "lucide-react";
+import { Bot, FileText } from "lucide-react";
+import { Identicon } from "@/components/brand/identicon";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Message, MessageContent } from "@/components/ui/message";
@@ -14,16 +16,21 @@ export function MessageBubble({
   onCitationClick,
 }: MessageBubbleProps) {
   const isUser = message.role === "user";
+  const { user } = useCurrentUser();
 
   return (
     <Message
       className={isUser ? "chat-message chat-message-user" : "chat-message"}
     >
-      <Avatar className="chat-avatar">
-        <AvatarFallback className="chat-avatar-fallback">
-          {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
-        </AvatarFallback>
-      </Avatar>
+      {isUser ? (
+        <Identicon seed={user?.id ?? "me"} size={32} />
+      ) : (
+        <Avatar className="chat-avatar">
+          <AvatarFallback className="chat-avatar-fallback">
+            <Bot className="w-4 h-4" />
+          </AvatarFallback>
+        </Avatar>
+      )}
 
       <div className="chat-message-body">
         <MessageContent markdown={!isUser} className="chat-bubble">

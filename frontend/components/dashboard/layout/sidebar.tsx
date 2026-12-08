@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link"
+import { LogoMark } from "@/components/brand/logo";
 import {
 	House,
 	CreditCard,
@@ -60,15 +61,11 @@ export function AppSidebar() {
 
 
 					<div className="flex h-14 items-center gap-3 ">
-						<div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-black text-white">
-							<span className="text-lg font-bold">
-								I
-							</span>
-						</div>
+						<LogoMark className="size-8 shrink-0" />
 
 						<div className="flex flex-1 flex-col pl-5">
 							<span className="text-sm font-semibold">
-								InsightFlow
+								RedditLens
 							</span>
 
 							<span className="text-[11px] text-muted-foreground">

@@ -10,17 +10,13 @@ import {
   Sun,
 } from "lucide-react"
 
+import { Identicon } from "@/components/brand/identicon";
 import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import {
-  Avatar,
-  AvatarFallback,
-  AvatarImage,
-} from "@/components/ui/avatar"
 import { ThemeToggle } from "./theme-toggle"
 import { useCurrentUser } from "@/hooks/useCurrentUser"
 import { logout } from "@/lib/auth"
@@ -35,7 +31,7 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 export function DashboardNavbar() {
-  const { user, name, initials } = useCurrentUser()
+  const { user, name } = useCurrentUser()
   const router = useRouter()
   const queryClient = useQueryClient()
 
@@ -84,13 +80,7 @@ export function DashboardNavbar() {
               />
             }
           >
-            <Avatar className="size-9">
-              {/* <AvatarImage src="/avatar.jpg" /> */}
-
-              <AvatarFallback>
-                {initials}
-              </AvatarFallback>
-            </Avatar>
+            <Identicon seed={user?.id ?? name} size={36} />
 
             <div className="hidden flex-col lg:flex">
               <span className="text-sm font-medium">

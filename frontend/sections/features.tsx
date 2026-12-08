@@ -25,7 +25,7 @@ export function FeaturesSection() {
 
           <p className="mt-6 text-lg leading-8 text-muted-foreground">
             From collecting Reddit discussions to generating AI-powered
-            insights, InsightFlow gives your team everything needed to
+            insights, RedditLens gives your team everything needed to
             understand customers, analyze competitors, and make confident
             product decisions.
           </p>
