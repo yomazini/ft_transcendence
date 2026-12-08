@@ -16,7 +16,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 		const token = ExtractJwt.fromAuthHeaderAsBearerToken()(req);
 		if (token && await this.denylist.has(token)) { throw new UnauthorizedException(); }
 
-		if (await this.denylist.isRevoked(payload.sub, payload.iat)) {
+		if (await this.denylist.isRevoked(payload)) {
 			throw new UnauthorizedException();
 		}
 		if (payload.purpose) { throw new UnauthorizedException(); }

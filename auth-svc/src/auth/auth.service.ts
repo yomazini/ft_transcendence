@@ -50,6 +50,7 @@ export class AuthService {
 			this.metrics.signups.inc({ source: 'email' });
 
 			const access_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				org_id: org.id,
 				role: role.role,
@@ -90,12 +91,14 @@ export class AuthService {
 		const role = user.user_roles_organization[0];
 		if (user.is_2fa_enabled) {
 			const two_factor_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				purpose: '2fa'}, { expiresIn: '5m'});
 
 			return { two_factor_required: true, two_factor_token }
 		}
 		const access_token = await this.jwt.signAsync({
+			iat_ms: Date.now(),
 			sub: user.id,
 			org_id: role.org_id,
 			role: role.role,
@@ -143,6 +146,7 @@ export class AuthService {
 		})
 		if (!user) {
 			const signup_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				email,
 				username: profile.username,
 				purpose: 'complete-signup',}
@@ -152,6 +156,7 @@ export class AuthService {
 		}
 		if (user.is_2fa_enabled) {
 			const two_factor_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				purpose: '2fa'}, { expiresIn: '5m'});
 
@@ -159,6 +164,7 @@ export class AuthService {
 		}
 		const role = user.user_roles_organization[0];
 		const access_token = await this.jwt.signAsync({
+			iat_ms: Date.now(),
 			sub: user.id,
 			org_id: role.org_id,
 			role: role.role,
@@ -223,6 +229,7 @@ export class AuthService {
 			this.metrics.signups.inc({ source: '42' });
 
 			const access_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				org_id: org.id,
 				role: role.role,
@@ -286,6 +293,7 @@ export class AuthService {
 			this.metrics.signups.inc({ source: 'invite' });
 
 			const access_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				org_id: payload.org_id,
 				role: role.role,
@@ -371,6 +379,7 @@ export class AuthService {
 
 		if (user) {
 			const reset_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
 				sub: user.id,
 				purpose: 'reset'}, { expiresIn: '15m' }
 			)
@@ -393,7 +402,7 @@ export class AuthService {
 		if (payload.purpose !== 'reset') {
 			throw new UnauthorizedException('Invalid reset token');
 		}
-		if (await this.denylist.isRevoked(payload.sub, payload.iat)) {
+		if (await this.denylist.isRevoked(payload)) {
 			throw new UnauthorizedException('Reset link already used');
 		}
 
