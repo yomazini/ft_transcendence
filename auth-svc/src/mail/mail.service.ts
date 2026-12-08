@@ -61,4 +61,18 @@ export class MailService {
 			this.logger.error(`Deletion receipt not sent: ${error.message}`);
 		}
 	}
+
+	async sendRecoveryCodeUsed(email: string, remaining: number) {
+		const date = new Date().toUTCString();
+		try {
+			await this.mailer.sendMail({
+				to: email,
+				subject: 'A 2FA recovery code was used',
+				text: `A recovery code was used to sign in to your account on ${date}. ${remaining} codes are left. If this was not you, change your password now.`,
+				html: `<p>A recovery code was used to sign in to your account on ${date}.</p><p>${remaining} codes are left.</p><p>If this was not you, change your password now.</p>`,
+			});
+		} catch (error: any) {
+			this.logger.error(`Recovery code notice not sent: ${error.message}`);
+		}
+	}
 }

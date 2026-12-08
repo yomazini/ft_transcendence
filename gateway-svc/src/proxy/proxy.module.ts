@@ -23,6 +23,7 @@ function isAuthWrite(req: Request): boolean {
     (req.originalUrl.startsWith('/api/auth/login') ||
       req.originalUrl.startsWith('/api/auth/signup') ||
       req.originalUrl.startsWith('/api/auth/2fa/verify') ||
+      req.originalUrl.startsWith('/api/auth/2fa/recover') ||
       req.originalUrl.startsWith('/api/auth/forgot-password'))
   );
 }

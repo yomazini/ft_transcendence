@@ -3,9 +3,14 @@ import { authenticator } from 'otplib';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as QRCode from 'qrcode';
 import { JwtService } from '@nestjs/jwt';
+import { createHash, randomInt } from 'crypto';
 import { TokenDenylist } from '../token-denylist.service';
+import { MailService } from '../../mail/mail.service';
 
 const MAX_2FA_ATTEMPTS = 5;
+const RECOVERY_CODE_COUNT = 8;
+const RECOVERY_CODE_LENGTH = 10;
+const RECOVERY_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 
 @Injectable()
 export class TwoFactorService {
@@ -13,6 +18,7 @@ export class TwoFactorService {
 		private readonly prisma: PrismaService,
 		private readonly jwt: JwtService,
 		private readonly denylist: TokenDenylist,
+		private readonly mail: MailService,
 	) {}
 
 	async setup(userId: string) {
@@ -52,12 +58,19 @@ export class TwoFactorService {
 		const valid = authenticator.check(code, user.two_factor_secret);
 		if (!valid) { throw new UnauthorizedException('Invalid code')  }
 
-		await this.prisma.user.update({
-			where: { id: userId },
-			data: { is_2fa_enabled: true },
-		});
+		const recovery_codes = this.generateRecoveryCodes();
+		await this.prisma.$transaction([
+			this.prisma.user.update({
+				where: { id: userId },
+				data: { is_2fa_enabled: true },
+			}),
+			this.prisma.recoveryCode.deleteMany({ where: { user_id: userId } }),
+			this.prisma.recoveryCode.createMany({
+				data: recovery_codes.map((c) => ({ user_id: userId, code_hash: this.hashRecoveryCode(c) })),
+			}),
+		]);
 
-		return { enabled: true };
+		return { enabled: true, recovery_codes };
 	}
 
 	async disable(userId: string, code: string) {
@@ -72,16 +85,80 @@ export class TwoFactorService {
 		const valid = authenticator.check(code, user.two_factor_secret);
 		if (!valid) { throw new UnauthorizedException('Invalid code')  }
 
-		await this.prisma.user.update({
-			where: { id: userId },
-			data: { is_2fa_enabled: false, two_factor_secret: null },
-		});
+		await this.prisma.$transaction([
+			this.prisma.user.update({
+				where: { id: userId },
+				data: { is_2fa_enabled: false, two_factor_secret: null },
+			}),
+			this.prisma.recoveryCode.deleteMany({ where: { user_id: userId } }),
+		]);
 
 		return { enabled: false };
 	}
 
-	async verify(two_factor_token: string, code: string) {
+	async recoveryStatus(userId: string) {
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: { is_2fa_enabled: true }
+		});
+		if (!user) { throw new NotFoundException() }
 
+		const remaining = await this.prisma.recoveryCode.count({
+			where: { user_id: userId, used_at: null },
+		});
+		return { enabled: user.is_2fa_enabled, remaining };
+	}
+
+	async regenerateRecoveryCodes(userId: string, code: string) {
+		const user = await this.prisma.user.findUnique({
+			where: { id: userId },
+			select: { two_factor_secret: true, is_2fa_enabled: true }
+		});
+		if (!user) { throw new NotFoundException() }
+		if (!user.is_2fa_enabled || !user.two_factor_secret) { throw new BadRequestException('Enable 2FA first') }
+
+		const valid = authenticator.check(code, user.two_factor_secret);
+		if (!valid) { throw new UnauthorizedException('Invalid code') }
+
+		const recovery_codes = this.generateRecoveryCodes();
+		await this.prisma.$transaction([
+			this.prisma.recoveryCode.deleteMany({ where: { user_id: userId } }),
+			this.prisma.recoveryCode.createMany({
+				data: recovery_codes.map((c) => ({ user_id: userId, code_hash: this.hashRecoveryCode(c) })),
+			}),
+		]);
+
+		return { recovery_codes };
+	}
+
+	async verify(two_factor_token: string, code: string) {
+		const { payload, user } = await this.checkTwoFactorToken(two_factor_token);
+
+		const valid = authenticator.check(code, user.two_factor_secret!);
+		if (!valid) { await this.failAttempt(two_factor_token, payload.exp, 'Invalid code') }
+
+		return this.issueSession(two_factor_token, payload.exp, user);
+	}
+
+	async recover(two_factor_token: string, recovery_code: string) {
+		const { payload, user } = await this.checkTwoFactorToken(two_factor_token);
+
+		const used = await this.prisma.recoveryCode.updateMany({
+			where: { user_id: user.id, code_hash: this.hashRecoveryCode(recovery_code), used_at: null },
+			data: { used_at: new Date() },
+		});
+		if (used.count !== 1) { await this.failAttempt(two_factor_token, payload.exp, 'Invalid recovery code') }
+
+		const session = await this.issueSession(two_factor_token, payload.exp, user);
+		const remaining = await this.prisma.recoveryCode.count({
+			where: { user_id: user.id, used_at: null },
+		});
+		await this.mail.sendRecoveryCodeUsed(user.email, remaining);
+
+		return { ...session, recovery_codes_remaining: remaining };
+	}
+
+	private async checkTwoFactorToken(two_factor_token: string) {
 		let payload: any;
 		try {
 			payload = await this.jwt.verifyAsync(two_factor_token);
@@ -95,24 +172,31 @@ export class TwoFactorService {
 			where: { id: payload.sub },
 			include: { user_roles_organization: true }
 		})
-		
+
 		if (!user || !user.is_2fa_enabled || !user.two_factor_secret) {
 			throw new UnauthorizedException('Invalid or expired 2fa token')
 		}
+		return { payload, user };
+	}
 
-		const valid = authenticator.check(code, user.two_factor_secret);
-		if (!valid) {
-			const attempts = await this.denylist.countFailedAttempt(two_factor_token, payload.exp);
-			if (attempts >= MAX_2FA_ATTEMPTS) {
-				await this.denylist.add(two_factor_token, payload.exp);
-				throw new UnauthorizedException('Too many wrong codes: this 2fa token is no longer valid')
-			}
-			throw new UnauthorizedException('Invalid code')
+	private async failAttempt(two_factor_token: string, exp: number, message: string): Promise<never> {
+		const attempts = await this.denylist.countFailedAttempt(two_factor_token, exp);
+		if (attempts >= MAX_2FA_ATTEMPTS) {
+			await this.denylist.add(two_factor_token, exp);
+			throw new UnauthorizedException('Too many wrong codes: this 2fa token is no longer valid')
 		}
-		if (!(await this.denylist.claimOnce(two_factor_token, payload.exp))) {
+		throw new UnauthorizedException(message)
+	}
+
+	private async issueSession(
+		two_factor_token: string,
+		exp: number,
+		user: { id: string; email: string; created_at: Date; user_roles_organization: { org_id: string; role: string }[] },
+	) {
+		if (!(await this.denylist.claimOnce(two_factor_token, exp))) {
 			throw new UnauthorizedException('Invalid or expired 2fa token')
 		}
-		
+
 		const role = user.user_roles_organization[0];
 		const access_token = await this.jwt.signAsync({
 			iat_ms: Date.now(),
@@ -131,7 +215,21 @@ export class TwoFactorService {
 				role: role.role,
 				created_at: user.created_at,
 			},
-		};		
+		};
+	}
+
+	private generateRecoveryCodes(): string[] {
+		return Array.from({ length: RECOVERY_CODE_COUNT }, () => {
+			let raw = '';
+			for (let i = 0; i < RECOVERY_CODE_LENGTH; i++) {
+				raw += RECOVERY_ALPHABET[randomInt(RECOVERY_ALPHABET.length)];
+			}
+			return `${raw.slice(0, 5)}-${raw.slice(5)}`;
+		});
+	}
+
+	private hashRecoveryCode(code: string): string {
+		const normalized = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+		return createHash('sha256').update(normalized).digest('hex');
 	}
 }
-

@@ -42,6 +42,10 @@ export function verifyTwoFactor(two_factor_token: string, code: string): Promise
 	return post<AuthResponse>("/api/auth/2fa/verify", {two_factor_token, code});
 }
 
+export function recoverTwoFactor(two_factor_token: string, recovery_code: string): Promise<AuthResponse & { recovery_codes_remaining: number }> {
+	return post<AuthResponse & { recovery_codes_remaining: number }>("/api/auth/2fa/recover", { two_factor_token, recovery_code });
+}
+
 export function register(
 	email: string,
 	password: string,
@@ -171,7 +175,7 @@ Promise<{ qr_code: string, otpauth_url: string }> {
 
 /* POST /auth/2fa/enable {code} */
 export async function enableTwoFactor(code: string):
-Promise<{ enabled: boolean }> {
+Promise<{ enabled: boolean; recovery_codes: string[] }> {
 	const response = await fetch("/api/auth/2fa/enable", {
 		method: "POST",
 		headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -197,6 +201,21 @@ Promise<{ enabled: boolean }> {
 	const data = await response.json().catch(() => null);
 	if (!response.ok) {
 		throw new Error(Array.isArray(data?.message) ? data.message.join(", "): data?.message ?? "Could not turn off 2FA");
+	}
+	return data;
+}
+
+export async function regenerateRecoveryCodes(code: string):
+Promise<{ recovery_codes: string[] }> {
+	const response = await fetch("/api/auth/2fa/recovery-codes", {
+		method: "POST",
+		headers: { "Content-Type": "application/json", ...authHeaders() },
+		body: JSON.stringify({ code }),
+	});
+
+	const data = await response.json().catch(() => null);
+	if (!response.ok) {
+		throw new Error(Array.isArray(data?.message) ? data.message.join(", "): data?.message ?? "Could not create new recovery codes");
 	}
 	return data;
 }

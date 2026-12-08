@@ -63,6 +63,7 @@ model User {
     is_2fa_enabled          Boolean                 @default(false)
     created_at              DateTime                @default(now())
     apiKeys                 ApiKey?
+    recoveryCodes           RecoveryCode[]
 }
 
 model role_and_organization {
@@ -174,4 +175,16 @@ model ApiKey {
     user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
     @@index([org_id, active])
+}
+
+model RecoveryCode {
+    id         String    @id @default(uuid())
+    user_id    String
+    code_hash  String
+    used_at    DateTime?
+    created_at DateTime  @default(now())
+    user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+    @@unique([user_id, code_hash])
+    @@index([user_id])
 }

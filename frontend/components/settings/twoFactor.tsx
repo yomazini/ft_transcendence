@@ -3,13 +3,13 @@
 
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, ShieldCheck, ShieldOff } from "lucide-react";
+import { Check, Copy, Download, KeyRound, ShieldCheck, ShieldOff } from "lucide-react";
 
 import { OtpInput } from "@/components/auth/otp-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { disableTwoFactor, enableTwoFactor, setupTwoFactor } from "@/lib/auth";
+import { disableTwoFactor, enableTwoFactor, regenerateRecoveryCodes, setupTwoFactor } from "@/lib/auth";
 
 type Setup = { qr_code: string; secret: string };
 
@@ -21,6 +21,8 @@ export default function TwoFactor({ enabled }: { enabled: boolean }) {
 	const [error, setError] = useState("");
 	const [notice, setNotice] = useState("");
 	const [copied, setCopied] = useState(false);
+	const [recoveryCodes, setRecoveryCodes] = useState<string[] | null>(null);
+	const [codesCopied, setCodesCopied] = useState(false);
 
 	function reset() {
 		setCode("");
@@ -54,9 +56,10 @@ export default function TwoFactor({ enabled }: { enabled: boolean }) {
 		}
 		setLoading(true);
 		try {
-			await enableTwoFactor(code);
+			const { recovery_codes } = await enableTwoFactor(code);
 			setSetup(null);
 			reset();
+			setRecoveryCodes(recovery_codes);
 			setNotice("Two-factor authentication is on. You'll be asked for a code at each login.");
 			await refreshUser();
 		} catch (err) {
@@ -85,6 +88,45 @@ export default function TwoFactor({ enabled }: { enabled: boolean }) {
 		} finally {
 			setLoading(false);
 		}
+	}
+
+	async function handleRegenerate() {
+		setError("");
+		setNotice("");
+		if (code.length !== 6) {
+			setError("Enter the 6-digit code from your authenticator app.");
+			return;
+		}
+		setLoading(true);
+		try {
+			const { recovery_codes } = await regenerateRecoveryCodes(code);
+			reset();
+			setRecoveryCodes(recovery_codes);
+			setNotice("New recovery codes created. The old ones no longer work.");
+		} catch (err) {
+			setError(err instanceof Error ? err.message : "Something went wrong.");
+			setCode("");
+		} finally {
+			setLoading(false);
+		}
+	}
+
+	async function copyCodes() {
+		if (!recoveryCodes) return;
+		await navigator.clipboard.writeText(recoveryCodes.join("\n"));
+		setCodesCopied(true);
+		setTimeout(() => setCodesCopied(false), 1500);
+	}
+
+	function downloadCodes() {
+		if (!recoveryCodes) return;
+		const text = `InsightFlow recovery codes\nEach code works once.\n\n${recoveryCodes.join("\n")}\n`;
+		const url = URL.createObjectURL(new Blob([text], { type: "text/plain" }));
+		const link = document.createElement("a");
+		link.href = url;
+		link.download = "insightflow-recovery-codes.txt";
+		link.click();
+		URL.revokeObjectURL(url);
 	}
 
 	async function copySecret() {
@@ -191,17 +233,54 @@ export default function TwoFactor({ enabled }: { enabled: boolean }) {
 					</div>
 				)}
 
-				{enabled && (
+				{recoveryCodes && (
+					<div className="space-y-4 rounded-xl border border-orange-200 bg-orange-50/60 p-4 dark:border-orange-500/20 dark:bg-orange-500/5">
+						<div className="flex items-start gap-2">
+							<KeyRound className="mt-0.5 h-4 w-4 shrink-0 text-orange-600 dark:text-orange-400" />
+							<div className="text-sm">
+								<p className="font-medium text-zinc-900 dark:text-zinc-100">Save your recovery codes</p>
+								<p className="text-zinc-600 dark:text-zinc-300">
+									If you lose your phone, each code lets you log in once. They are shown only now.
+								</p>
+							</div>
+						</div>
+						<ul className="grid grid-cols-2 gap-2 font-mono text-sm">
+							{recoveryCodes.map((c) => (
+								<li key={c} className="rounded-lg border border-orange-200 bg-white px-3 py-1.5 text-center text-zinc-800 dark:border-orange-500/20 dark:bg-zinc-950 dark:text-zinc-200">
+									{c}
+								</li>
+							))}
+						</ul>
+						<div className="flex flex-wrap justify-end gap-2 [&_button]:rounded-xl">
+							<Button variant="outline" onClick={copyCodes}>
+								{codesCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />} Copy
+							</Button>
+							<Button variant="outline" onClick={downloadCodes}>
+								<Download className="h-4 w-4" /> Download
+							</Button>
+							<Button onClick={() => setRecoveryCodes(null)}>I saved them</Button>
+						</div>
+					</div>
+				)}
+
+				{enabled && !recoveryCodes && (
 					<div className="space-y-4">
 						<div>
 							<Label htmlFor="disable-code">Turn off 2FA</Label>
 							<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-								Enter a code from your authenticator app to confirm. The key is deleted, so turning it on again needs a new QR code.
+								Enter a code from your authenticator app, then turn 2FA off or create new recovery codes. Turning it off deletes the key and the recovery codes.
 							</p>
 						</div>
 						<OtpInput id="disable-code" value={code} onChange={setCode} disabled={loading} />
 						{error && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-						<div className="flex justify-end [&_button]:rounded-xl">
+						<div className="flex flex-wrap justify-end gap-2 [&_button]:rounded-xl">
+							<Button
+								variant="outline"
+								onClick={handleRegenerate}
+								disabled={loading || code.length !== 6}
+							>
+								New recovery codes
+							</Button>
 							<Button
 								variant="outline"
 								onClick={handleDisable}
