@@ -139,7 +139,7 @@ export class AuthService {
 	}
 
 	async fortyTwoLogin(profile: any) {
-		const email = profile.emails[0].value;
+		const email = String(profile.emails[0].value).trim().toLowerCase();
 		const user = await this.prisma.user.findUnique({
 			where: { email },
 			include: { user_roles_organization: true },
@@ -195,6 +195,9 @@ export class AuthService {
 		}
 		if (payload.purpose !== 'complete-signup') {
 			throw new UnauthorizedException('Invalid signup token');
+		}
+		if (!(await this.denylist.claimOnce(dto.signup_token, payload.exp))) {
+			throw new UnauthorizedException('Signup link already used');
 		}
 
 		try {
@@ -265,6 +268,9 @@ export class AuthService {
 			throw new UnauthorizedException('Invalid invite token');
 		}
 		await this.billing.assertCanAddMember(payload.org_id);
+		if (!(await this.denylist.claimOnce(dto.invite_token, payload.exp))) {
+			throw new UnauthorizedException('Invite link already used');
+		}
 		try {
 			const hash = await argon.hash(dto.password);
 
@@ -402,7 +408,7 @@ export class AuthService {
 		if (payload.purpose !== 'reset') {
 			throw new UnauthorizedException('Invalid reset token');
 		}
-		if (await this.denylist.isRevoked(payload)) {
+		if (await this.denylist.isRevoked(payload) || !(await this.denylist.claimOnce(dto.reset_token, payload.exp))) {
 			throw new UnauthorizedException('Reset link already used');
 		}
 

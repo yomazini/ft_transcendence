@@ -2,6 +2,7 @@ import { IsEmail, IsNotEmpty, IsString, Length, MaxLength, MinLength } from 'cla
 import { Transform } from 'class-transformer';
 
 export class RegisterDto {
+	@Transform(({ value }) => (typeof value === 'string' ? value.trim().toLowerCase() : value))
 	@IsEmail()
 	@MaxLength(254)
 	email!: string;
