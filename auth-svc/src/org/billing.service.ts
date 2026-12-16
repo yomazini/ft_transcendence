@@ -33,7 +33,7 @@ const PLANS: Record<
 	ApiPlan,
 	{ price: number; maxUsers: number; }
 > = {
-	Free: { price: 0, maxUsers: 1 },
+	Free: { price: 0, maxUsers: 3 },
 	Premium: { price: 2900, maxUsers: 5 },
 	Extra: { price: 5900, maxUsers: 20 },
 };
