@@ -82,6 +82,11 @@ async def scrape(target: str, query:dict) -> list[dict[str, Any]] | dict[str, An
 
 # Normalization functions
 
+def reddit_link(path: str | None) -> str | None:
+	if not path or not path.startswith("/r/"):
+		return None
+	return f"https://www.reddit.com{path}"
+
 def normalize_comments(data: list):
 	comments = []
 	for item in data:
@@ -95,6 +100,7 @@ def normalize_comments(data: list):
 		comment["author"]= comment_content["author"]
 		comment["upvotes"]= comment_content["ups"]
 		comment["reddit_id"]= comment_content["name"]
+		comment["permalink"]= reddit_link(comment_content.get("permalink"))
 		comment["children"]=[]
 		if comment_content["replies"] != "":
 			comment["children"] = normalize_comments(comment_content["replies"]["data"]["children"])
@@ -112,6 +118,7 @@ def normalize_post(data: list):
 	comments["upvotes"]=post_data["ups"]
 	comments["author"]=post_data["author"]
 	comments["reddit_id"]=post_data["name"]
+	comments["permalink"]=reddit_link(post_data.get("permalink"))
 	comments["children"] = normalize_comments(data[1]["data"]["children"])
 	return comments
 
@@ -141,6 +148,8 @@ async def insert_comments(session:AsyncSession, job_id:str, parent_id: str | Non
 			comment.hash = hashed_data
 			comment.text_ = data["body"]
 			comment.upvotes = data["upvotes"]
+		if data.get("permalink"):
+			comment.permalink = data["permalink"]
 	else:
 		comment = Comments(
 			id=str(uuid4()),
@@ -150,6 +159,7 @@ async def insert_comments(session:AsyncSession, job_id:str, parent_id: str | Non
 			hash=hashed_data,
 			reddit_id=data["reddit_id"],
 			author=data["author"],
+			permalink=data.get("permalink"),
 			parent_id = parent_id
 		)
 		session.add(comment)

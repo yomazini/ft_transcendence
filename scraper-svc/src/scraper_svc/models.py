@@ -233,6 +233,7 @@ class Comments(Base):
     reddit_id: Mapped[str] = mapped_column(Text, nullable=False)
     updated_at: Mapped[datetime.datetime] = mapped_column(TIMESTAMP(precision=3), nullable=False, server_default=text('CURRENT_TIMESTAMP'))
     author: Mapped[Optional[str]] = mapped_column(Text)
+    permalink: Mapped[Optional[str]] = mapped_column(Text)
     sentiment_score: Mapped[Optional[float]] = mapped_column(Double(53))
     embedding: Mapped[Optional[object]] = mapped_column(VECTOR)
     parent_id: Mapped[Optional[str]] = mapped_column(Text)
