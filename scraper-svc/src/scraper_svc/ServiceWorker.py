@@ -158,6 +158,8 @@ class ServiceWorker:
 	async def create_subjobs(self, data: WorkerData) -> WorkerState:
 		if (not isinstance(data.data, list) or data.session == None):
 			raise RuntimeError("Impossible action error")
+		if len(data.data) == 0:
+			raise BadJobError("Reddit returned no posts for this target")
 		last_id: str| None = None
 		self.log(f"Create SubJobs for {data.job_id}")
 		for post in data.data[::-1]:
