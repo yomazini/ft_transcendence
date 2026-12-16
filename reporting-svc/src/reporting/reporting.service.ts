@@ -410,7 +410,7 @@ export class ReportingService {
 		return await this.getLastReport(id, true);
 	}
 
-	async comments(id: string, header: ReportingHeadersDto, sort: string, q: string, limit: number) {
+	async comments(id: string, header: ReportingHeadersDto, sort: string, q: string, limit: number, offset = 0, tone = "all") {
 		if (!header["org-id"]) {
 			throw new BadRequestException("org-id header is required");
 		}
@@ -423,9 +423,19 @@ export class ReportingService {
 		}
 
 		const take = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 100) : 50;
+		const skip = Number.isFinite(offset) ? Math.min(Math.max(Math.trunc(offset), 0), 100_000) : 0;
 		const search = q.trim().slice(0, 100);
+		const toneFilter =
+			tone === "positive"
+				? { gte: 0.05 }
+				: tone === "negative"
+					? { lte: -0.05 }
+					: tone === "neutral"
+						? { gt: -0.05, lt: 0.05 }
+						: { not: null };
 		const where = {
 			job_id: job.id,
+			sentiment_score: toneFilter,
 			...(search ? { text: { contains: search, mode: "insensitive" as const } } : {}),
 		};
 		const orderBy =
@@ -435,14 +445,16 @@ export class ReportingService {
 					? [{ sentiment_score: "desc" as const }, { upvotes: "desc" as const }]
 					: [{ upvotes: "desc" as const }];
 
-		const [total, positive, negative, average, rows] = await Promise.all([
+		const [total, positive, negative, average, matching, rows] = await Promise.all([
 			this.prisma.comments.count({ where: { job_id: job.id } }),
 			this.prisma.comments.count({ where: { job_id: job.id, sentiment_score: { gte: 0.05 } } }),
 			this.prisma.comments.count({ where: { job_id: job.id, sentiment_score: { lte: -0.05 } } }),
 			this.prisma.comments.aggregate({ where: { job_id: job.id }, _avg: { sentiment_score: true } }),
+			this.prisma.comments.count({ where }),
 			this.prisma.comments.findMany({
-				where: { ...where, sentiment_score: { not: null } },
+				where,
 				orderBy,
+				skip,
 				take,
 				select: {
 					id: true,
@@ -451,6 +463,7 @@ export class ReportingService {
 					upvotes: true,
 					sentiment_score: true,
 					created_at: true,
+					permalink: true,
 				},
 			}),
 		]);
@@ -461,6 +474,7 @@ export class ReportingService {
 			negative,
 			neutral: Math.max(total - positive - negative, 0),
 			average: average._avg.sentiment_score ?? 0,
+			matching,
 			comments: rows,
 		};
 	}

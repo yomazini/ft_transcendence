@@ -77,8 +77,10 @@ export class ReportingController {
 		@Query("sort") sort: string = "top",
 		@Query("q") q: string = "",
 		@Query("limit") limit: string = "50",
+		@Query("offset") offset: string = "0",
+		@Query("tone") tone: string = "all",
 	) {
-		return this.reportingService.comments(id, header, sort, q, Number(limit));
+		return this.reportingService.comments(id, header, sort, q, Number(limit), Number(offset), tone);
 	}
 
 	@Get(":id")
