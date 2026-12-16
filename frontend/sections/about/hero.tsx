@@ -21,9 +21,9 @@ export function HeroSection() {
         {/* Heading */}
 
         <h1 className="mt-8 max-w-5xl text-center text-5xl font-extrabold tracking-tight md:text-6xl lg:text-7xl">
-          <span className="bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+          <span className="text-primary">
            Building </span>  AI Products That Help Teams
-          <span className="text-primary bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+          <span className="text-primary">
             {" "}Make Better Decisions
           </span>
         </h1>

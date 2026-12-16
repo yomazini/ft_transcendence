@@ -7,34 +7,34 @@ import {
 
 const faqs = [
   {
-    question: "What is RedditLens?",
+    question: "What does RedditLens do?",
     answer:
-      "RedditLens is an AI-powered platform that analyzes Reddit discussions to help founders, startups, and product teams understand customer feedback, competitor weaknesses, and market trends.",
+      "It reads Reddit threads for you. You give it a post, a subreddit, a keyword or a user, and it returns the mood of the comments, the most upvoted opinions, and a strategy report (SWOT and Blue Ocean).",
   },
   {
-    question: "How does RedditLens collect data?",
+    question: "Where does the data come from?",
     answer:
-      "RedditLens gathers publicly available Reddit posts and comments related to your search keywords, then uses AI to organize, summarize, and analyze the information into actionable insights.",
+      "Only from public Reddit posts and comments, collected through the official Reddit API. Private messages and private communities are never read.",
   },
   {
-    question: "Who is RedditLens for?",
+    question: "How long does an analysis take?",
     answer:
-      "It's designed for founders, product managers, marketers, researchers, and anyone who wants to make data-driven product decisions without spending hours reading Reddit threads.",
+      "Usually one to three minutes, depending on how many comments there are. You can close the page; you get a notification when it is ready.",
   },
   {
-    question: "Can I analyze my competitors?",
+    question: "Can I look at my competitors?",
     answer:
-      "Yes. Simply search for a competitor's product or company name to discover customer sentiment, recurring complaints, feature requests, and opportunities for improvement.",
+      "Yes. Run an analysis on the competitor's subreddit or on a keyword with their name, and see what their users praise and complain about.",
   },
   {
-    question: "Do I need AI or technical knowledge?",
+    question: "Can I trust what the AI writes?",
     answer:
-      "No. RedditLens is built for everyone. Just enter a keyword or competitor, and the platform handles the analysis automatically.",
+      "Check it. Every report is built from real comments, the top comments are listed under it, and the chat answers quote the comments they used.",
   },
   {
-    question: "Can I export my reports?",
+    question: "Can my team use it too?",
     answer:
-      "Yes. You can export AI-generated reports and insights in multiple formats, making it easy to share them with your team or stakeholders.",
+      "Yes. Invite people to your organization and pick a role: Admins manage everything, Analysts run analyses, Viewers read reports.",
   },
 ];
 
@@ -50,16 +50,16 @@ export function FAQSection() {
 
         <div className="text-center">
 
-          <span className="text-sm font-semibold uppercase tracking-widest text-primary">
+          <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
             FAQ
           </span>
 
-          <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-            Frequently Asked Questions
+          <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Questions people ask
           </h2>
 
           <p className="mt-6 text-lg leading-8 text-muted-foreground">
-            Everything you need to know before getting started with RedditLens.
+            Short answers. Ask us on the contact page if yours is missing.
           </p>
 
         </div>

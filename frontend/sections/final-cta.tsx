@@ -1,43 +1,21 @@
 import Link from "next/link";
-
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 
 export function FinalCTASection() {
   return (
-    <section className="py-28">
-      <div className="mx-auto max-w-5xl px-6">
-
-        <div className="rounded-3xl border bg-muted/30 px-8 py-16 text-center md:px-16">
-
-          <span className="text-sm font-semibold uppercase tracking-widest text-primary">
-            Get Started
-          </span>
-
-          <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-            Ready to Build Better Products?
-          </h2>
-
-          <p className="mx-auto mt-6 max-w-2xl text-lg leading-8 text-muted-foreground">
-            Stop spending hours reading Reddit threads.
-            Let RedditLens analyze customer conversations,
-            uncover market opportunities, and deliver actionable
-            insights in minutes.
-          </p>
-
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-
-            <Button size="lg" >
-              <Link href="/register">
-                Start Free
-              </Link>
-            </Button>
-            
+    <section className="py-24">
+      <div className="mx-auto max-w-6xl px-6">
+        <div className="flex flex-col items-start justify-between gap-8 rounded-3xl border border-border bg-card p-10 sm:p-14 lg:flex-row lg:items-end">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              Stop guessing.{" "}
+              <span className="font-serif font-normal italic text-primary">Read the room.</span>
+            </h2>
+            <p className="mt-4 text-muted-foreground">Paste one Reddit link and get your first report in a few minutes. Free, no card needed.</p>
           </div>
-
-          <p className="mt-8 text-sm text-muted-foreground">
-            No credit card required • Free plan available • Cancel anytime
-          </p>
-
+          <Link href="/register" className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+            Start for free <ArrowRight className="size-4" />
+          </Link>
         </div>
       </div>
     </section>

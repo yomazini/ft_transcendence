@@ -18,9 +18,9 @@ export function HeroSection() {
           {/* Heading */}
 
           <h1 className="mt-8 text-5xl font-bold tracking-tight md:text-7xl">
-            <span className="text-primary bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Let's</span>  Start a
-            <span className="text-primary text-primary bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 bg-clip-text text-transparent"> Conversation</span>
+            <span className="text-primary"> Conversation</span>
           </h1>
 
           {/* Description */}
@@ -53,7 +53,7 @@ export function HeroSection() {
           <div className="mt-14 flex flex-wrap justify-center gap-8 text-sm text-muted-foreground">
 
             <div className="flex items-center gap-2">
-              <div className="h-2 w-2 rounded-full bg-green-500" />
+              <div className="h-2 w-2 rounded-full bg-positive" />
               Average response in under 24 hours
             </div>
 

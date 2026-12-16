@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, LogOut, Menu } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Settings } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -10,12 +10,10 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  Avatar,
-  AvatarFallback,
-} from "@/components/ui/avatar";
+import { Identicon } from "@/components/brand/identicon";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { logout } from "@/lib/auth";
@@ -36,7 +34,7 @@ const links = [
 ];
 
 export function Navbar() {
-  const { user, name, initials } = useCurrentUser();
+  const { user, name } = useCurrentUser();
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -87,11 +85,7 @@ export function Navbar() {
                   />
                 }
               >
-                <Avatar className="size-9">
-                  <AvatarFallback>
-                    {initials}
-                  </AvatarFallback>
-                </Avatar>
+                <Identicon seed={user.id ?? name} size={36} />
 
                 <div className="hidden flex-col lg:flex">
                   <span className="text-sm font-medium">
@@ -107,6 +101,15 @@ export function Navbar() {
               </DropdownMenuTrigger>
 
               <DropdownMenuContent align="end" className="w-44">
+                <DropdownMenuItem onClick={() => user && router.push(`/${user.id}/dashboard`)}>
+                  <LayoutDashboard className="mr-2 size-4" />
+                  Dashboard
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => user && router.push(`/${user.id}/setting`)}>
+                  <Settings className="mr-2 size-4" />
+                  Settings
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleLogout}>
                   <LogOut className="mr-2 size-4" />
                   Log out

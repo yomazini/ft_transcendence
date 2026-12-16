@@ -1,125 +1,95 @@
-// sections/hero.tsx
 import Link from "next/link";
-import { ArrowRight, PlayCircle } from "lucide-react";
+import { ArrowRight, ArrowBigUp } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+const TREND = [0.04, 0.02, 0.07, 0.05, 0.11, 0.09, 0.14, 0.12, 0.18];
 
-const signals = [
-  "\u201cSupport takes 3+ days to respond\u201d",
-  "\u201cPricing is confusing for teams\u201d",
-  "\u201cNo Slack integration, dealbreaker\u201d",
-  "\u201cOnboarding took way too long\u201d",
-  "\u201cSwitched after a bad migration\u201d",
-  "\u201cWish it had a mobile app\u201d",
-];
+function ReportPreview() {
+  const points = TREND.map((v, i) => `${(i / (TREND.length - 1)) * 300},${64 - v * 260}`).join(" ");
+  return (
+    <div className="relative" aria-hidden="true">
+      <div className="rounded-2xl border border-border bg-card p-5 shadow-[0_24px_60px_-30px_rgba(0,0,0,0.45)]">
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="font-mono text-xs text-muted-foreground">r/freelance · 1,119 comments</p>
+            <p className="mt-1 text-sm font-semibold">Invoicing tools, Dec 2026</p>
+          </div>
+          <span className="rounded-full bg-positive/10 px-2 py-0.5 text-[11px] font-medium text-positive">Done</span>
+        </div>
+
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          {[
+            { label: "Mood", value: "+0.18", tone: "text-positive" },
+            { label: "Positive", value: "47%", tone: "text-foreground" },
+            { label: "Negative", value: "22%", tone: "text-negative" },
+          ].map((k) => (
+            <div key={k.label} className="rounded-xl bg-surface-raised px-3 py-2.5">
+              <p className="text-[11px] text-muted-foreground">{k.label}</p>
+              <p className={`font-mono text-lg font-medium ${k.tone}`}>{k.value}</p>
+            </div>
+          ))}
+        </div>
+
+        <svg viewBox="0 0 300 70" className="mt-4 h-16 w-full text-chart-2">
+          <polyline points={points} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+
+        <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+          {[
+            { t: "Strength", d: "Fast to send an invoice", c: "bg-positive" },
+            { t: "Weakness", d: "Team plan is too expensive", c: "bg-warning" },
+            { t: "Opportunity", d: "Mobile app requested 31×", c: "bg-chart-2" },
+            { t: "Threat", d: "Users moving to a rival", c: "bg-negative" },
+          ].map((s) => (
+            <div key={s.t} className="rounded-lg border border-border p-2.5">
+              <p className="flex items-center gap-1.5 text-[11px] text-muted-foreground"><span className={`size-1.5 rounded-full ${s.c}`} />{s.t}</p>
+              <p className="mt-1 font-medium leading-snug">{s.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="-mt-3 ml-8 hidden w-72 rounded-xl border border-border bg-card p-3 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.5)] sm:block">
+        <div className="flex gap-2.5">
+          <div className="flex w-7 shrink-0 flex-col items-center text-muted-foreground">
+            <ArrowBigUp className="size-4" />
+            <span className="font-mono text-[11px]">342</span>
+          </div>
+          <div>
+            <p className="text-xs leading-relaxed">“I just want one plan that covers me and my two assistants.”</p>
+            <p className="mt-1 font-mono text-[10px] text-negative">−0.41 · pricing</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function HeroSection() {
   return (
-    <section className="relative overflow-hidden border-b bg-background">
-      {/* Background — fine grid + single soft glow + grain */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage:
-            "linear-gradient(hsl(var(--foreground)/0.05) 1px, transparent 1px), linear-gradient(90deg, hsl(var(--foreground)/0.05) 1px, transparent 1px)",
-          backgroundSize: "64px 64px",
-          maskImage:
-            "radial-gradient(ellipse 55% 45% at 50% 0%, black 30%, transparent 100%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 55% 45% at 50% 0%, black 30%, transparent 100%)",
-        }}
-      />
-      <div className="pointer-events-none absolute left-1/2 top-[-14rem] h-[36rem] w-[36rem] -translate-x-1/2 rounded-full bg-orange-500/10 blur-[140px]" />
-      <svg className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.03]" aria-hidden="true">
-        <filter id="grain">
-          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-        </filter>
-        <rect width="100%" height="100%" filter="url(#grain)" />
-      </svg>
-
-      <div className="relative mx-auto flex min-h-[calc(100vh-4rem)] max-w-5xl flex-col items-center justify-center px-6 py-24 text-center">
-        {/* Status badge */}
-        <div className="mb-8 flex items-center gap-2 rounded-full border bg-muted/60 px-4 py-1.5 text-sm font-medium backdrop-blur">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-orange-500 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-orange-500" />
-          </span>
-          Turn Reddit discussions into strategy reports
-        </div>
-
-        {/* Heading */}
-        <h1 className="max-w-4xl text-5xl font-medium leading-[1.05] tracking-tight text-foreground md:text-6xl lg:text-7xl">
-          Turn Reddit chaos into{" "}
-          <span className="relative inline-block font-extrabold">
-            <span className="bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 bg-clip-text text-transparent">
-              product intelligence
-            </span>
-            <svg
-              className="absolute -bottom-2 left-0 w-full text-orange-500/70"
-              viewBox="0 0 300 12"
-              fill="none"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M2 8.5C60 3 120 3 150 6C180 9 240 9.5 298 4"
-                stroke="currentColor"
-                strokeWidth="3"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-        </h1>
-
-        {/* Description */}
-        <p className="mt-8 max-w-2xl text-lg leading-8 text-muted-foreground md:text-xl">
-          Discover what customers really think about your competitors.
-          Analyze thousands of Reddit discussions, surface real pain
-          points, and generate AI-powered reports in minutes instead of
-          days.
-        </p>
-
-        {/* Buttons */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Button
-            size="lg"
-            className="group bg-orange-500 text-white shadow-[0_8px_30px_-6px_rgba(249,115,22,0.5)] hover:bg-orange-600"
-          >
-            <Link href="/register" className="flex space-x-1 items-center">
-              Start free
-              <ArrowRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+    <section className="border-b border-border">
+      <div className="mx-auto grid max-w-6xl items-center gap-14 px-6 pb-24 pt-16 sm:pt-24 lg:grid-cols-[1.05fr_1fr]">
+        <div>
+          <p className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">Market research from Reddit</p>
+          <h1 className="mt-5 text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+            Reddit already knows what your customers{" "}
+            <span className="font-serif text-[1.08em] font-normal italic text-primary">want.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg leading-8 text-muted-foreground">
+            Paste a thread, a subreddit or a keyword. RedditLens reads every comment, scores the mood and
+            writes a SWOT you can show your team, with the quotes to back it up.
+          </p>
+          <div className="mt-9 flex flex-wrap items-center gap-3">
+            <Link href="/register" className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-5 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+              Analyze your first thread <ArrowRight className="size-4" />
             </Link>
-          </Button>
-        </div>
-
-        {/* Signal ticker */}
-        <div className="relative mt-16 w-full max-w-3xl overflow-hidden">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent" />
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent" />
-
-          <div className="flex w-max animate-[marquee_28s_linear_infinite] gap-3">
-            {[...signals, ...signals].map((quote, i) => (
-              <span
-                key={i}
-                className="shrink-0 rounded-full border bg-muted/50 px-4 py-2 text-xs font-medium text-muted-foreground"
-              >
-                {quote}
-              </span>
-            ))}
+            <Link href="#how-it-works" className="inline-flex h-11 items-center rounded-xl border border-border px-5 text-sm font-medium hover:bg-surface-raised">
+              See how it works
+            </Link>
           </div>
+          <p className="mt-5 text-xs text-muted-foreground">Free plan · No credit card · Sign in with 42 · The preview on the right is an example</p>
         </div>
-
-        <p className="mt-4 text-xs uppercase tracking-widest text-muted-foreground/70">
-          Real signal, extracted automatically
-        </p>
+        <ReportPreview />
       </div>
-
-      <style>{`
-        @keyframes marquee {
-          from { transform: translateX(0); }
-          to { transform: translateX(-50%); }
-        }
-      `}</style>
     </section>
   );
 }

@@ -38,13 +38,9 @@ export function FooterSection() {
             </Link>
 
             <p className="mt-6 max-w-sm leading-7 text-muted-foreground">
-              Building AI-powered market intelligence that helps
-              founders, startups, and product teams understand
-              customer conversations and build better products.
-            </p>
-
-            <p className="mt-6 text-sm text-muted-foreground">
-              Building the future of AI, one release at a time.
+              RedditLens reads public Reddit threads and turns them
+              into a clear report: the mood, the top opinions, and
+              what to build next.
             </p>
 
           </div>
@@ -146,7 +142,7 @@ export function FooterSection() {
           <div className="mt-8 text-center">
 
             <p className="text-sm text-muted-foreground">
-              Made with ❤️ by the RedditLens Team.
+              Made at 42 by the RedditLens team.
             </p>
 
           </div>

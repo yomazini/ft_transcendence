@@ -11,39 +11,44 @@ const plans = [
   {
     name: "Free",
     price: "$0",
-    description: "For individuals getting started.",
-    button: "Get started",
+    description: "Try it on your own project.",
+    button: "Start free",
     highlighted: false,
     features: [
-      "1 organization member",
-      "Basic workspace access",
-      "Community support",
+      "Up to 3 members",
+      "5 analyses",
+      "SWOT and Blue Ocean reports",
+      "Ask the AI about your reports",
+
     ],
   },
   {
     name: "Premium",
     price: "$29",
-    description: "For growing teams.",
-    button: "Get Premium",
+    description: "For a small team that ships often.",
+    button: "Choose Premium",
     highlighted: true,
     features: [
-      "Up to 5 organization members",
-      "Team collaboration",
-      "Advanced insights",
-      "Priority support",
+      "Up to 5 members",
+      "10 analyses",
+      "Roles: Admin, Analyst, Viewer",
+      "CSV and Excel export",
+
     ],
   },
   {
     name: "Extra",
     price: "$59",
-    description: "For larger organizations.",
-    button: "Get Extra",
+    description: "For a bigger team that tracks many markets.",
+    button: "Choose Extra",
     highlighted: false,
     features: [
-      "Up to 20 organization members",
-      "Team collaboration",
-      "Advanced insights",
-      "Priority support",
+      "Up to 20 members",
+      "20 analyses",
+      "Roles: Admin, Analyst, Viewer",
+      "CSV and Excel export",
+      "API key for your own tools",
+
     ],
   },
 ];
@@ -51,17 +56,16 @@ const plans = [
 
 export function PricingSection() {
   return (<section id="pricing" className="border-b py-24"> <div className="mx-auto max-w-7xl px-6">
-    {/* Heading */} <div className="mx-auto max-w-3xl text-center"> <span className="text-sm font-semibold uppercase tracking-widest text-orange-500">
+    {/* Heading */} <div className="mx-auto max-w-3xl text-center"> <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted-foreground">
       Pricing </span>
 
 
-      <h2 className="mt-4 text-4xl font-bold tracking-tight md:text-5xl">
-        Simple pricing for every team
+      <h2 className="mt-4 text-3xl font-semibold tracking-tight sm:text-4xl">
+        Pay for the team, not per report
       </h2>
 
       <p className="mt-6 text-lg leading-8 text-muted-foreground">
-        Start for free, scale as your team grows, and unlock powerful
-        AI-driven market intelligence without hidden fees.
+        Start free. Upgrade when more people need to see the reports.
       </p>
     </div>
 
@@ -74,10 +78,10 @@ export function PricingSection() {
             }`}
         >
           {plan.highlighted ? (
-            <div className="h-full rounded-[28px] bg-gradient-to-b from-orange-500 to-orange-500/40 p-px shadow-[0_20px_60px_-15px_rgba(249,115,22,0.35)]">
+            <div className="h-full rounded-[28px] bg-gradient-to-b from-primary to-primary/40 p-px">
               <Card className="h-full rounded-[27px] border-0 bg-background">
                 <CardContent className="flex h-full flex-col p-8">
-                  <div className="mb-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-orange-500 px-3 py-1 text-xs font-semibold text-white">
+                  <div className="mb-6 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground">
                     Most popular
                   </div>
 
@@ -105,7 +109,7 @@ export function PricingSection() {
                         key={feature}
                         className="flex items-center gap-3"
                       >
-                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-orange-500/15 text-orange-500">
+                        <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
                           <Check
                             className="h-3.5 w-3.5"
                             strokeWidth={2.5}
@@ -120,7 +124,7 @@ export function PricingSection() {
                   </ul>
                   
                   <Link href={"/register"}>
-                  <Button className="mt-10 w-full bg-orange-500 text-white hover:bg-orange-600">
+                  <Button className="mt-10 w-full bg-primary text-primary-foreground hover:bg-primary/90">
                     {plan.button}
                   </Button>
                   </Link>
@@ -128,7 +132,7 @@ export function PricingSection() {
               </Card>
             </div>
           ) : (
-            <Card className="h-full rounded-[27px] border-border/60 bg-card/50 transition-colors duration-300 hover:border-orange-500/30">
+            <Card className="h-full rounded-[27px] border-border/60 bg-card/50 transition-colors duration-300 hover:border-primary/30">
               <CardContent className="flex h-full flex-col p-8">
                 <h3 className="text-2xl font-bold">{plan.name}</h3>
 

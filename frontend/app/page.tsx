@@ -1,7 +1,9 @@
 import { Navbar } from "@/components/navbar";
 import { HeroSection } from "@/sections/hero";
-import { ProblemSection } from "@/sections/problem";
+import { StatsSection } from "@/sections/stats";
+import { HowItWorksSection } from "@/sections/how-it-works";
 import { FeaturesSection } from "@/sections/features";
+import { TeamsSection } from "@/sections/teams";
 import { PricingSection } from "@/sections/pricing";
 import { FAQSection } from "@/sections/faq";
 import { FinalCTASection } from "@/sections/final-cta";
@@ -12,8 +14,10 @@ export default function Home() {
     <main className="min-h-screen bg-background text-foreground">
       <Navbar />
       <HeroSection />
-      <ProblemSection />
+      <StatsSection />
+      <HowItWorksSection />
       <FeaturesSection />
+      <TeamsSection />
       <PricingSection />
       <FAQSection />
       <FinalCTASection />
@@ -21,4 +25,3 @@ export default function Home() {
     </main>
   );
 }
-
