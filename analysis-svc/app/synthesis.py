@@ -3,7 +3,9 @@ import re
 from typing import Any
 
 from .canvas import build_synthesis_prompt
+from .config import settings
 from .llm import LLMError, call_openrouter_json
+from .ranking import rank_top_comments
 
 logger = logging.getLogger("analysis-synthesis")
 
@@ -209,6 +211,27 @@ def _rule_based_report(
     }
 
 
+def _grounded(items: Any, valid_ids: set[str]) -> Any:
+    if not isinstance(items, list):
+        return items
+    kept: list[Any] = []
+    seen: set[str] = set()
+    for item in items:
+        text = item.get("point") or item.get("action") or item.get("text") if isinstance(item, dict) else item
+        key = str(text or "").strip().lower()
+        if not key or key in seen:
+            continue
+        if isinstance(item, dict) and isinstance(item.get("cited_comment_ids"), list):
+            cited = [c for c in item["cited_comment_ids"] if str(c) in valid_ids]
+            if item["cited_comment_ids"] and not cited:
+                logger.warning("Dropped a point whose citations do not exist: %s", key[:80])
+                continue
+            item = {**item, "cited_comment_ids": cited}
+        seen.add(key)
+        kept.append(item)
+    return kept
+
+
 async def synthesize_full_report(
     job: dict | None,
     sentiment_summary: dict,
@@ -236,7 +259,16 @@ async def synthesize_full_report(
         and "swot" in llm_result
         and "blue_ocean" in llm_result
     ):
+        sent = len(rank_top_comments(scored_comments, top_k=settings.report_top_k)["top_overall"])
+        valid_ids = {f"c{i}" for i in range(1, sent + 1)}
         swot_data = llm_result["swot"]
+        if isinstance(swot_data, dict):
+            for key in ("strengths", "weaknesses", "opportunities", "threats"):
+                swot_data[key] = _grounded(swot_data.get(key, []), valid_ids)
+        if isinstance(llm_result["blue_ocean"], dict):
+            for key in ("eliminate", "reduce", "raise", "create"):
+                if key in llm_result["blue_ocean"]:
+                    llm_result["blue_ocean"][key] = _grounded(llm_result["blue_ocean"][key], valid_ids)
         notes = ""
         if isinstance(swot_data, dict):
             notes = swot_data.get("notes") or ""
