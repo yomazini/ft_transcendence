@@ -40,11 +40,16 @@ def valid_user_url(path: str) -> tuple[str, dict]:
 
 def valid_subreddit_url(path: str) -> tuple[str, dict]:
 	path_list: list[str] = clean_split(path, "/")
+	if len(path_list) == 2:
+		path_list.append("top")
 	if (len(path_list) != 3
 		or path_list[0] != 'r'
 		or path_list[2] not in ["top", "new", "rising", "best", "hot"]):
 		raise RuntimeError("Invalid subreddit")
-	return f"{BASE_URL}/{"/".join(path_list)}.json", {'limit': int(g.LIMIT)}
+	query: dict = {'limit': int(g.LIMIT)}
+	if path_list[2] == "top":
+		query['t'] = "month"
+	return f"{BASE_URL}/{"/".join(path_list)}.json", query
 
 def valid_post_url(path: str) -> str:
 	path_list: list[str] = clean_split(path, "/")
