@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { clearToken, getMe, getToken, homePath } from "@/lib/auth";
+import { clearToken, getMe, getToken, homePath, isAuthError } from "@/lib/auth";
 
 const noSubscribe = () => () => {};
 
@@ -18,8 +18,8 @@ export function RedirectIfLoggedIn() {
 		// GET /api/auth/me
 		getMe().then((user) => {
 			if (stillOnPage) { router.replace(homePath(user.id)); }
-		}).catch(() => {
-			clearToken();
+		}).catch((err) => {
+			if (isAuthError(err)) { clearToken(); }
 			if (stillOnPage) { setTokenRejected(true); }
 		});
 		return () => {

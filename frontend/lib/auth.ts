@@ -131,9 +131,14 @@ export function authHeaders(): Record<string, string> {
 export async function getMe(): Promise<User> {
 	const response = await fetch("/api/auth/me", { headers: authHeaders() });
 	if (!response.ok) {
-		throw new Error("Not logged in");
+		throw Object.assign(new Error("Not logged in"), { status: response.status });
 	}
 	return (await response.json());
+}
+
+export function isAuthError(error: unknown): boolean {
+	const status = (error as { status?: number } | null)?.status;
+	return status === 401 || status === 403;
 }
 
 export async function logout(): Promise<void> {
