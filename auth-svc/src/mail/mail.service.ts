@@ -1,5 +1,6 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
 import { MailerService } from '@nestjs-modules/mailer';
+import { escapeHtml, renderEmail } from './email-layout';
 
 @Injectable()
 export class MailService {
@@ -7,13 +8,28 @@ export class MailService {
 
 	constructor(private readonly mailer: MailerService) {}
 
-	async sendInvite(email: string, link: string) {
+	async sendInvite(email: string, link: string, details: { orgName: string; role: string; invitedBy?: string } = { orgName: '', role: 'Member' }) {
+		const org = details.orgName || 'an organization';
+		const html = renderEmail({
+			preheader: `Join ${org} on RedditLens as ${details.role}. The link works for 48 hours.`,
+			title: `Join ${org} on RedditLens`,
+			intro: `${details.invitedBy ? `<strong style="color:#18181B;">${escapeHtml(details.invitedBy)}</strong> invited you` : 'You have been invited'} to join <strong style="color:#18181B;">${escapeHtml(org)}</strong>. RedditLens reads Reddit threads and turns them into reports your team can act on.`,
+			rows: [
+				{ label: 'Organization', value: org },
+				{ label: 'Your role', value: details.role },
+				{ label: 'Invited email', value: email },
+				{ label: 'Link valid for', value: '48 hours, one use' },
+			],
+			button: { label: 'Accept invite', url: link },
+			note: `As <strong>${escapeHtml(details.role)}</strong> you can ${details.role === 'Admin' ? 'manage members, billing and every analysis' : details.role === 'Analyst' ? 'start, rename and re-run analyses' : 'read reports and ask the AI about them'}.`,
+			footer: 'You get this email because an Admin invited this address. If you did not expect it, ignore it and nothing will happen.',
+		});
 		try {
 			await this.mailer.sendMail({
 				to: email,
-				subject: 'You have been invited to join an organization',
-				text: `Open this link to set your password and join: ${link}`,
-				html: `<p>You have been invited to join an organization.</p><p><a href="${link}">Set your password and join</a></p>`,
+				subject: `You're invited to join ${org} on RedditLens`,
+				text: `${details.invitedBy ?? 'Someone'} invited you to join ${org} on RedditLens as ${details.role}.\n\nAccept the invite (valid 48 hours, one use): ${link}\n\nIf you did not expect this, ignore this email.`,
+				html,
 			});
 		} catch (error: any) {
 			this.logger.error(`Invite not sent: ${error.message}`);
