@@ -18,6 +18,15 @@ export function FloatingChatWidget({
   const [hasInteracted, setHasInteracted] = useState(false);
 
   useEffect(() => {
+    const open = () => {
+      setIsOpen(true);
+      setHasInteracted(true);
+    };
+    window.addEventListener("redditlens:open-chat", open);
+    return () => window.removeEventListener("redditlens:open-chat", open);
+  }, []);
+
+  useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape" && isOpen) {
         setIsOpen(false);
