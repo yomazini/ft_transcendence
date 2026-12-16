@@ -409,4 +409,59 @@ export class ReportingService {
 
 		return await this.getLastReport(id, true);
 	}
+
+	async comments(id: string, header: ReportingHeadersDto, sort: string, q: string, limit: number) {
+		if (!header["org-id"]) {
+			throw new BadRequestException("org-id header is required");
+		}
+		const job = await this.prisma.job.findFirst({
+			where: { id, org_id: header["org-id"] },
+			select: { id: true },
+		});
+		if (!job) {
+			throw new NotFoundException("Job not found");
+		}
+
+		const take = Number.isFinite(limit) ? Math.min(Math.max(Math.trunc(limit), 1), 100) : 50;
+		const search = q.trim().slice(0, 100);
+		const where = {
+			job_id: job.id,
+			...(search ? { text: { contains: search, mode: "insensitive" as const } } : {}),
+		};
+		const orderBy =
+			sort === "negative"
+				? [{ sentiment_score: "asc" as const }, { upvotes: "desc" as const }]
+				: sort === "positive"
+					? [{ sentiment_score: "desc" as const }, { upvotes: "desc" as const }]
+					: [{ upvotes: "desc" as const }];
+
+		const [total, positive, negative, average, rows] = await Promise.all([
+			this.prisma.comments.count({ where: { job_id: job.id } }),
+			this.prisma.comments.count({ where: { job_id: job.id, sentiment_score: { gte: 0.05 } } }),
+			this.prisma.comments.count({ where: { job_id: job.id, sentiment_score: { lte: -0.05 } } }),
+			this.prisma.comments.aggregate({ where: { job_id: job.id }, _avg: { sentiment_score: true } }),
+			this.prisma.comments.findMany({
+				where: { ...where, sentiment_score: { not: null } },
+				orderBy,
+				take,
+				select: {
+					id: true,
+					text: true,
+					author: true,
+					upvotes: true,
+					sentiment_score: true,
+					created_at: true,
+				},
+			}),
+		]);
+
+		return {
+			total,
+			positive,
+			negative,
+			neutral: Math.max(total - positive - negative, 0),
+			average: average._avg.sentiment_score ?? 0,
+			comments: rows,
+		};
+	}
 }

@@ -70,6 +70,17 @@ export class ReportingController {
 		}
 	}
 
+	@Get(":id/comments")
+	comments(
+		@Param("id") id: string,
+		@Headers() header: ReportingHeadersDto,
+		@Query("sort") sort: string = "top",
+		@Query("q") q: string = "",
+		@Query("limit") limit: string = "50",
+	) {
+		return this.reportingService.comments(id, header, sort, q, Number(limit));
+	}
+
 	@Get(":id")
 	findOne(@Param("id") id: string, @Headers() header: ReportingHeadersDto) {
 		return this.reportingService.findOne(id, header);
