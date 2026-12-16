@@ -27,7 +27,7 @@ def format_persona_xml(job: dict | None) -> str:
         except json.JSONDecodeError:
             persona = {"description": persona}
 
-    desc = persona.get("description", "not provided")
+    desc = persona.get("description") or (job or {}).get("org_description") or "not provided"
     price = persona.get("price_sensitivity", "not provided")
     priority = persona.get("top_priority", "not provided")
 

@@ -121,7 +121,11 @@ async def insert_report(
 
 async def get_job(job_id: str) -> dict | None:
     pool = await get_pool()
-    row = await pool.fetchrow('SELECT * FROM "Job" WHERE id = $1', job_id)
+    row = await pool.fetchrow(
+        'SELECT j.*, o.description AS org_description FROM "Job" j '
+        'LEFT JOIN "Organization" o ON o.id = j.org_id WHERE j.id = $1',
+        job_id,
+    )
     return dict(row) if row else None
 
 
