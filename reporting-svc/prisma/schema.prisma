@@ -42,6 +42,7 @@ model Organization {
     apiKeys           ApiKey?
     stripeCustomerId String?       @unique
     subscription     Subscription?
+    activity         ActivityLog[]
 }
 
 model SubJob {
@@ -187,4 +188,17 @@ model RecoveryCode {
 
     @@unique([user_id, code_hash])
     @@index([user_id])
+}
+
+model ActivityLog {
+    id           String       @id @default(uuid())
+    org_id       String
+    user_id      String?
+    email        String
+    action       String
+    detail       String?      @db.VarChar(300)
+    created_at   DateTime     @default(now())
+    organization Organization @relation(fields: [org_id], references: [id], onDelete: Cascade)
+
+    @@index([org_id, created_at])
 }

@@ -1,3 +1,4 @@
+import { ActivityService } from 'src/activity/activity.service';
 import { BadRequestException, ConflictException, Injectable,UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as argon from 'argon2';
@@ -18,6 +19,7 @@ export class AuthService {
 		private readonly metrics: MetricsService,
 		private readonly billing: BillingService,
 		private readonly denylist: TokenDenylist,
+		private readonly activity: ActivityService,
 	) {}
 
 	async register(dto: RegisterDto) {
@@ -86,6 +88,8 @@ export class AuthService {
 		const passwordMatches = await argon.verify(user.password, dto.password);
 		if (!passwordMatches) {
 			this.metrics.logins.inc({ method: 'password', result: 'failure' });
+			const failedOrg = user.user_roles_organization[0]?.org_id;
+			if (failedOrg) await this.activity.record({ orgId: failedOrg, userId: user.id, email: user.email, action: 'login_failed', detail: 'Wrong password' });
 			throw new UnauthorizedException('Invalid credentials');
 		}
 		const role = user.user_roles_organization[0];
@@ -105,6 +109,7 @@ export class AuthService {
 		});
 
 		this.metrics.logins.inc({ method: 'password', result: 'success' });
+		await this.activity.record({ orgId: role.org_id, userId: user.id, email: user.email, action: 'login', detail: 'Password' });
 
 		return {
 			access_token,
@@ -171,6 +176,7 @@ export class AuthService {
 		});
 
 		this.metrics.logins.inc({ method: '42', result: 'success' });
+		await this.activity.record({ orgId: role.org_id, userId: user.id, email: user.email, action: 'login_42', detail: '42 intra' });
 
 		return {
 			access_token,
@@ -297,6 +303,7 @@ export class AuthService {
 			});
 
 			this.metrics.signups.inc({ source: 'invite' });
+			await this.activity.record({ orgId: payload.org_id, userId: user.id, email: user.email, action: 'invite_accepted', detail: `Joined as ${role.role}` });
 
 			const access_token = await this.jwt.signAsync({
 				iat_ms: Date.now(),
@@ -350,6 +357,7 @@ export class AuthService {
 		await this.denylist.revokeUser(userId);
 
 		this.metrics.passwordChanges.inc({ kind: 'change' });
+		await this.activity.recordForUser(userId, 'password_changed');
 
 		return { message: 'Password changed'};
 	}
@@ -369,6 +377,7 @@ export class AuthService {
 			const update = await this.prisma.user.update({
 				where: { id:userId }, data: { email: dto.new_email },
 			});
+			await this.activity.recordForUser(update.id, 'email_changed', `From ${user.email}`);
 			return { id: update.id, email: update.email };
 		} catch(error: any) {
 			if (error.code === 'P2002') {
@@ -440,6 +449,11 @@ export class AuthService {
 		if (!user) { throw new UnauthorizedException(); }
 
 		const membership = user.user_roles_organization[0];
+		const activity = await this.prisma.activityLog.findMany({
+			where: { user_id: userId },
+			orderBy: { created_at: 'desc' },
+			select: { action: true, detail: true, created_at: true },
+		});
 
 		await this.mail.sendExportReceipt(user.email);
 
@@ -449,6 +463,7 @@ export class AuthService {
 				id: user.id,
 				email: user.email,
 				created_at: user.created_at,
+				two_factor_enabled: user.is_2fa_enabled,
 			},
 			membership: {
 				role: membership.role,
@@ -459,7 +474,12 @@ export class AuthService {
 				description: membership.organization.description,
 				created_at: membership.organization.created_at,
 			},
+			activity,
 		};
+	}
+
+	myActivity(userId: string, limit: number) {
+		return this.activity.listForUser(userId, limit);
 	}
 
 	async deleteAccount(userId: string, dto: DeleteAccountDto) {

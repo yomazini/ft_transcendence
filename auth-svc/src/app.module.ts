@@ -1,3 +1,4 @@
+import { ActivityModule } from './activity/activity.module';
 import { Module } from '@nestjs/common';
 import { AppController } from './app.controller';
 import { PrismaModule } from './prisma/prisma.module';
@@ -7,7 +8,7 @@ import { MailModule } from './mail/mail.module';
 import { MetricsModule } from './metrics/metrics.module';
 
 @Module({
-  imports: [PrismaModule, AuthModule, OrgModule, MailModule, MetricsModule],
+  imports: [PrismaModule, ActivityModule, AuthModule, OrgModule, MailModule, MetricsModule],
   controllers: [AppController],
   providers: [],
 })

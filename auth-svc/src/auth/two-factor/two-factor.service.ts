@@ -1,3 +1,4 @@
+import { ActivityService } from 'src/activity/activity.service';
 import { BadRequestException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { authenticator } from 'otplib';
 import { PrismaService } from 'src/prisma/prisma.service';
@@ -19,6 +20,7 @@ export class TwoFactorService {
 		private readonly jwt: JwtService,
 		private readonly denylist: TokenDenylist,
 		private readonly mail: MailService,
+		private readonly activity: ActivityService,
 	) {}
 
 	async setup(userId: string) {
@@ -70,6 +72,7 @@ export class TwoFactorService {
 			}),
 		]);
 
+		await this.activity.recordForUser(userId, '2fa_enabled');
 		return { enabled: true, recovery_codes };
 	}
 
@@ -93,6 +96,7 @@ export class TwoFactorService {
 			this.prisma.recoveryCode.deleteMany({ where: { user_id: userId } }),
 		]);
 
+		await this.activity.recordForUser(userId, '2fa_disabled');
 		return { enabled: false };
 	}
 
@@ -137,7 +141,9 @@ export class TwoFactorService {
 		const valid = authenticator.check(code, user.two_factor_secret!);
 		if (!valid) { await this.failAttempt(two_factor_token, payload.exp, 'Invalid code') }
 
-		return this.issueSession(two_factor_token, payload.exp, user);
+		const session = await this.issueSession(two_factor_token, payload.exp, user);
+		await this.activity.recordForUser(user.id, 'login_2fa', 'Password + authenticator code');
+		return session;
 	}
 
 	async recover(two_factor_token: string, recovery_code: string) {
@@ -154,6 +160,7 @@ export class TwoFactorService {
 			where: { user_id: user.id, used_at: null },
 		});
 		await this.mail.sendRecoveryCodeUsed(user.email, remaining);
+		await this.activity.recordForUser(user.id, 'login_recovery_code', `${remaining} codes left`);
 
 		return { ...session, recovery_codes_remaining: remaining };
 	}

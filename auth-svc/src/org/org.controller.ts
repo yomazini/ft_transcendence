@@ -1,4 +1,5 @@
-import { Controller, Get, Req, Body, Param, ParseUUIDPipe, UseGuards, Post, Patch, Delete, HttpCode } from '@nestjs/common';
+import { Controller, Get, Req, Body, Param, ParseUUIDPipe, UseGuards, Post, Patch, Delete, HttpCode, Query } from '@nestjs/common';
+import { ActivityService } from 'src/activity/activity.service';
 import { OrgService } from './org.service';
 import { JwtGuard } from 'src/auth/guard/jwt.guard';
 import { InviteMemberDto, UpdateOrgDto } from './dto';
@@ -9,7 +10,7 @@ import { ApiTags, ApiBearerAuth } from '@nestjs/swagger';
 @ApiBearerAuth()
 @Controller('orgs')
 export class OrgController {
-	constructor(private readonly orgService: OrgService) {}
+	constructor(private readonly orgService: OrgService, private readonly activity: ActivityService) {}
 
 	@Get(':id')
 	@UseGuards(JwtGuard)
@@ -30,6 +31,12 @@ export class OrgController {
 		return this.orgService.delete(id, req.user.org_id, req.user.role, req.user.sub);
 	}
 
+	@Get(':id/activity')
+	@UseGuards(JwtGuard)
+	listActivity(@Param('id', ParseUUIDPipe) id: string, @Query('limit') limit: string, @Req() req) {
+		return this.activity.list(id, req.user.org_id, req.user.role, Number(limit ?? 50));
+	}
+
 	@Get(':id/members')
 	@UseGuards(JwtGuard)
 	listMembers(@Param('id', ParseUUIDPipe) id: string, @Req() req) {
@@ -39,7 +46,7 @@ export class OrgController {
 	@Post(':id/members')
 	@UseGuards(JwtGuard)
 	inviteMember(@Param('id', ParseUUIDPipe) id: string, @Body() dto: InviteMemberDto, @Req() req) {
-		return this.orgService.invite(id, dto, req.user.org_id, req.user.role);
+		return this.orgService.invite(id, dto, req.user.org_id, req.user.role, req.user.sub);
 	}
 
 	@Patch(':id/members/:userId')

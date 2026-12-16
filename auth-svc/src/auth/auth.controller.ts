@@ -5,6 +5,7 @@ import {
 	HttpCode,
 	Post,
 	Req,
+	Query,
 	UseGuards,
 	Res,
 	Delete,
@@ -63,6 +64,15 @@ export class AuthController {
 	@Get('me')
 	GetMe(@Req() req) {
 		return this.authService.me(req.user.sub);
+	}
+
+	@ApiBearerAuth()
+	@UseGuards(JwtGuard)
+	@ApiResponse({ status: 200, description: 'Recent security events of the current user' })
+	@ApiResponse({ status: 401, description: 'Missing or invalid token' })
+	@Get('activity')
+	myActivity(@Req() req, @Query('limit') limit?: string) {
+		return this.authService.myActivity(req.user.sub, Number(limit ?? 20));
 	}
 
 	@Get('42')

@@ -1,3 +1,4 @@
+import { ActivityService } from 'src/activity/activity.service';
 import { Injectable, NotFoundException, ForbiddenException, BadRequestException, ConflictException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import { InviteMemberDto, UpdateOrgDto } from './dto';
@@ -16,6 +17,7 @@ export class OrgService {
 		private readonly jwt: JwtService,
 		private readonly billing: BillingService,
 		private readonly denylist: TokenDenylist,
+		private readonly activity: ActivityService,
 	) {}
 
 	async get(id: string, userOrgId: string) {
@@ -96,7 +98,7 @@ export class OrgService {
 		return list;
 	}
 
-	async invite(id: string, dto: InviteMemberDto, userOrgId: string, role: string) {
+	async invite(id: string, dto: InviteMemberDto, userOrgId: string, role: string, inviterId?: string) {
 		if (id !== userOrgId) { throw new NotFoundException();  }
 		if (role !== 'Admin') { throw new ForbiddenException();  }
 
@@ -116,7 +118,12 @@ export class OrgService {
 
 		const link = `${process.env.FRONTEND_URL}/invite/accept#invite_token=${invite_token}`;
 		
-		await this.mail.sendInvite(dto.email, link);
+		const [org, inviter] = await Promise.all([
+			this.prisma.organization.findUnique({ where: { id }, select: { name: true } }),
+			inviterId ? this.prisma.user.findUnique({ where: { id: inviterId }, select: { email: true } }) : null,
+		]);
+		await this.mail.sendInvite(dto.email, link, { orgName: org?.name ?? '', role: dto.role, invitedBy: inviter?.email });
+		await this.activity.record({ orgId: id, email: dto.email, action: 'invite_sent', detail: `Invited as ${dto.role}` });
 		return { message: 'Invitation sent'}
 	}
 
@@ -156,7 +163,8 @@ export class OrgService {
 			throw error;
 		}
 		await this.denylist.revokeUser(userId);
-		
+		await this.activity.recordForUser(userId, 'role_changed', `New role: ${dto.role}`);
+
 		return {
 			id: userId,
 			role: dto.role,
@@ -166,6 +174,7 @@ export class OrgService {
 	async removeMember(id: string, userId: string, userOrgId: string, role: string) {
 		if (id !== userOrgId) { throw new NotFoundException();  }
 		if (role !== 'Admin') { throw new ForbiddenException();  }
+		let removedEmail = '';
 
 		try {
 			await this.prisma.$transaction(async (tx) => {
@@ -187,7 +196,9 @@ export class OrgService {
 					}
 				}
 
+				const removed = await tx.user.findUnique({ where: { id: userId }, select: { email: true } });
 				await tx.user.delete({ where: { id: userId } });
+				removedEmail = removed?.email ?? '';
 			})
 		} catch (error: any) {
 			if (this.prisma.lock_conflict(error)) {
@@ -197,5 +208,6 @@ export class OrgService {
 		}
 
 		await this.denylist.revokeUser(userId);
+		await this.activity.record({ orgId: id, email: removedEmail, action: 'member_removed' });
 	}
 }
