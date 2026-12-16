@@ -33,7 +33,8 @@
 | Emails stored in lowercase | `Bob@x.com` and `bob@x.com` were two accounts |
 | Signup, invite and reset links work once | A leaked link could be replayed |
 | 2FA: single-use token, 5 attempts, millisecond revoke check | Stops code guessing and token reuse right after logout |
-| nginx: 30 API requests per minute per IP, burst 20 | Before, the limit only applied to requests with an API key; browsers had no limit |
+| nginx: 30 API requests per minute per IP, burst 40 | Before, the limit only applied to requests with an API key; browsers had no limit. Burst 40 lets a user click through every page quickly without being blocked |
+| A rate limit or server error no longer signs the user out | Before, any failed `/auth/me` call (429, 500, network) cleared the token; now only 401/403 does, other errors are retried |
 | postgres-exporter reads its password from Vault | No database password in plain env |
 | WAF exception for organization descriptions only | The shell-command rules blocked normal words like "Local"; attacks in that field and commands in other fields are still blocked |
 
@@ -58,4 +59,4 @@ New Grafana dashboards: business, host, latency, postgres, redis, runtime, secur
 - [ ] Run `r/freelance`: the report has cited points, the comments page lists the comments, "View on Reddit" opens the right comment
 - [ ] Ask the chat a question: the sources open on Reddit
 - [ ] A second organization gets 404 on the first organization's comments
-- [ ] 25 fast API calls in a row: the last ones get 429, pages still load
+- [ ] 60 fast API calls in a row: about the last 19 get 429, you stay signed in, and the page loads again after a minute
