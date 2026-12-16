@@ -6,6 +6,7 @@ export interface Citation {
   upvotes: number;
   sentiment_score: number | null;
   created_at: string;
+  permalink?: string | null;
 }
 
 export interface ChatMessage {

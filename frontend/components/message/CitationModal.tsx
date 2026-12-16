@@ -1,5 +1,5 @@
 import { Citation } from "@/types/chat";
-import { MessageSquare, ThumbsUp } from "lucide-react";
+import { ExternalLink, MessageSquare, ThumbsUp } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -17,6 +17,10 @@ interface CitationModalProps {
 
 export function CitationModal({ citation, onClose }: CitationModalProps) {
   const score = citation?.sentiment_score ?? null;
+  const redditUrl =
+    citation?.permalink && citation.permalink.startsWith("https://www.reddit.com/r/")
+      ? citation.permalink
+      : null;
 
   const tone =
     score === null || Math.abs(score) <= 0.1
@@ -79,6 +83,15 @@ export function CitationModal({ citation, onClose }: CitationModalProps) {
             </div>
 
             <div className="chat-modal-footer">
+              {redditUrl && (
+                <Button
+                  render={<a href={redditUrl} target="_blank" rel="noopener noreferrer" />}
+                  className="gap-1.5"
+                >
+                  Open on Reddit
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </Button>
+              )}
               <DialogClose render={<Button variant="secondary" />}>
                 Close
               </DialogClose>
