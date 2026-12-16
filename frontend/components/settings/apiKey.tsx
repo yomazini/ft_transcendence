@@ -67,22 +67,22 @@ export default function ApiKey({ orgId }: { orgId: string }) {
     }
 
     return (
-        <section className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
+        <section className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex items-center gap-2">
-                <KeyRound className="h-5 w-5 text-orange-600 dark:text-orange-400" />
-                <h2 className="font-semibold text-zinc-900 dark:text-white">
+                <KeyRound className="h-5 w-5 text-primary" />
+                <h2 className="font-semibold text-foreground">
                     API key
                 </h2>
             </div>
 
-            <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+            <p className="mt-1 text-sm text-muted-foreground">
                 Your key is copied when you generate it and can't be shown again later.
                 {" "}
                 <a
                     href="/api/docs"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-orange-500 hover:text-orange-600 hover:underline dark:text-orange-400 dark:hover:text-orange-300"
+                    className="font-medium text-primary hover:text-primary hover:underline"
                 >
                     View API Documentation
                 </a>
@@ -92,11 +92,11 @@ export default function ApiKey({ orgId }: { orgId: string }) {
 
             <div className="space-y-4">
                 {info && (
-                    <div className="rounded-xl border border-orange-200 bg-orange-50/40 p-4 dark:border-orange-500/20 dark:bg-orange-500/5">
-                        <p className="font-mono font-bold text-zinc-900 dark:text-zinc-100">
+                    <div className="rounded-xl border border-border bg-surface-raised p-4">
+                        <p className="font-mono font-bold text-foreground">
                             {info.prefix}••••••••
                         </p>
-                        <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+                        <p className="mt-1 text-sm text-muted-foreground">
                             Created {new Date(info.created_at).toLocaleDateString()}
                         </p>
                     </div>
@@ -106,7 +106,7 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                     <div className="space-y-2">
                         <Label
                             htmlFor="api-key"
-                            className="text-zinc-800 dark:text-zinc-200"
+                            className="text-foreground"
                         >
                             Your new API key
                         </Label>
@@ -117,14 +117,14 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                                 type={show ? "text" : "password"}
                                 value={apiKey}
                                 readOnly
-                                className="rounded-xl border-orange-200 bg-orange-50/30 pr-20 font-mono text-zinc-900 focus-visible:border-orange-400 focus-visible:ring-orange-500/20 dark:border-orange-500/20 dark:bg-zinc-800/50 dark:text-zinc-100"
+                                className="rounded-xl border-border bg-background pr-20 font-mono text-foreground focus-visible:border-ring"
                             />
 
-                            <div className="absolute right-3 top-1/2 flex -translate-y-1/2 gap-3 text-zinc-500 dark:text-zinc-400">
+                            <div className="absolute right-3 top-1/2 flex -translate-y-1/2 gap-3 text-muted-foreground">
                                 <button
                                     type="button"
                                     onClick={() => setShow(!show)}
-                                    className="transition-colors hover:text-orange-600 dark:hover:text-orange-400"
+                                    className="transition-colors hover:text-primary"
                                 >
                                     {show ? (
                                         <EyeOff className="h-4 w-4" />
@@ -136,10 +136,10 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                                 <button
                                     type="button"
                                     onClick={() => copy(apiKey)}
-                                    className="transition-colors hover:text-orange-600 dark:hover:text-orange-400"
+                                    className="transition-colors hover:text-primary"
                                 >
                                     {copied ? (
-                                        <Check className="h-4 w-4 text-orange-600 dark:text-orange-400" />
+                                        <Check className="h-4 w-4 text-primary" />
                                     ) : (
                                         <Copy className="h-4 w-4" />
                                     )}
@@ -150,7 +150,7 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                 )}
 
                 {error && (
-                    <p className="text-sm text-red-600 dark:text-red-400">
+                    <p className="text-sm text-negative">
                         {error}
                     </p>
                 )}
@@ -161,9 +161,9 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                             variant="outline"
                             onClick={handleRevoke}
                             disabled={loading}
-                            className="rounded-xl border-red-200 bg-white px-5 font-medium text-red-600 transition-colors hover:border-red-300 hover:bg-red-50 hover:text-red-700 dark:border-red-500/20 dark:bg-zinc-900 dark:text-red-400 dark:hover:bg-red-500/10 dark:hover:text-red-300"
+                            className="rounded-xl border-negative/30 bg-card px-5 font-medium text-negative transition-colors hover:border-negative/30 hover:bg-negative/10 hover:text-negative"
                         >
-                            <span className="text-white">
+                            <span>
                                 {loading ? "Revoking..." : "Revoke key"}
                             </span>
                         </Button>
@@ -171,9 +171,9 @@ export default function ApiKey({ orgId }: { orgId: string }) {
                         <Button
                             onClick={handleGenerate}
                             disabled={loading}
-                            className="rounded-xl bg-gradient-to-r text-white from-orange-500 via-orange-400 to-amber-500 px-5 font-medium text-white shadow-sm shadow-orange-500/20 transition-all hover:from-orange-600 hover:via-orange-500 hover:to-amber-600 hover:shadow-md hover:shadow-orange-500/25 dark:text-zinc-950"
+                            className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 px-5 font-medium shadow-sm transition-all hover:shadow-md"
                         >
-                            <span className="text-white">
+                            <span>
                                 {loading ? "Generating..." : "Generate API key"}
                             </span>
                         </Button>

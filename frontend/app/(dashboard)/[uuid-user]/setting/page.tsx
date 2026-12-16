@@ -13,7 +13,21 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { changeEmail, changePassword, clearToken, deleteMyData, exportMyData, isValidEmail, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH, MAX_EMAIL_LENGTH } from "@/lib/auth";
 import ApiKey from "@/components/settings/apiKey";
 import TwoFactor from "@/components/settings/twoFactor";
+import SecurityOverview from "@/components/settings/security-overview";
+import Privacy from "@/components/settings/privacy";
 import Organization from "@/components/settings/organization";
+import { PageHeader, PageShell } from "@/components/dashboard/overview/page-header";
+import { Building2, KeyRound, ShieldCheck, UserRound, Database, type LucideIcon } from "lucide-react";
+
+type TabId = "profile" | "security" | "organization" | "api" | "privacy";
+
+const TABS: { id: TabId; label: string; icon: LucideIcon; adminOnly?: boolean }[] = [
+	{ id: "profile", label: "Profile", icon: UserRound },
+	{ id: "security", label: "Security", icon: ShieldCheck },
+	{ id: "organization", label: "Organization", icon: Building2 },
+	{ id: "api", label: "API key", icon: KeyRound },
+	{ id: "privacy", label: "Privacy & data", icon: Database },
+];
 
 
 export default function SettingsProfile() {
@@ -28,6 +42,7 @@ export default function SettingsProfile() {
 	const [deleteError, setDeleteError] = useState("");
 	const queryClient = useQueryClient();
 	const { user } = useCurrentUser();
+	const [tab, setTab] = useState<TabId>("profile");
 	const currentEmail = user?.email ?? "";
 	const [newEmail, setNewEmail] = useState("");
 	const [emailPassword, setEmailPassword] = useState("");
@@ -151,24 +166,31 @@ export default function SettingsProfile() {
 	}
 
 	return (
-		<div
-			className="page-d" //mx-auto w-full max-w-5xl space-y-5 p-4 pb-12 sm:p-6
-		>
-			{/* Header */}
-			<div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
-				<h1 className="text-2xl font-semibold tracking-tight text-zinc-900 dark:text-white">Settings</h1>
-
-				<p className="text-sm text-zinc-600 dark:text-zinc-300">
-					Manage your account and security settings.
-				</p>
-			</div>
-
+		<PageShell narrow>
+			<PageHeader title="Settings" description="Your account, security and organization." />
+			<div className="flex flex-col gap-5 md:flex-row md:items-start">
+				<nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto md:w-48 md:shrink-0 md:flex-col">
+					{TABS.filter((item) => !item.adminOnly || user?.role === "Admin").map((item) => (
+						<button
+							key={item.id}
+							type="button"
+							onClick={() => setTab(item.id)}
+							aria-current={tab === item.id ? "page" : undefined}
+							className={`flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm transition-colors ${tab === item.id ? "bg-surface-raised font-medium text-foreground" : "text-muted-foreground hover:bg-surface-raised/60 hover:text-foreground"}`}
+						>
+							<item.icon className={`size-4 ${tab === item.id ? "text-primary" : ""}`} aria-hidden="true" />
+							{item.label}
+						</button>
+					))}
+				</nav>
+				<div className="flex min-w-0 flex-1 flex-col gap-5">
+			{tab === "profile" && (<>
 			{/* Profile */}
-			<section className="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
+			<section className="rounded-2xl border border-border bg-card">
 				<div className="p-6">
-					<h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Profile</h2>
+					<h2 className="text-lg font-semibold text-foreground">Profile</h2>
 
-					<p className="text-sm text-zinc-600 dark:text-zinc-300">
+					<p className="text-sm text-muted-foreground">
 						Manage your account information.
 					</p>
 
@@ -177,9 +199,9 @@ export default function SettingsProfile() {
 						<Identicon seed={user?.id ?? currentEmail} size={64} label="Your avatar" />
 
 						<div>
-							<p className="font-medium text-zinc-900 dark:text-zinc-100">{currentEmail}</p>
+							<p className="font-medium text-foreground">{currentEmail}</p>
 
-							<p className="text-sm text-zinc-600 dark:text-zinc-300">Your account</p>
+							<p className="text-sm text-muted-foreground">Your account</p>
 						</div>
 					</div>
 				</div>
@@ -191,13 +213,13 @@ export default function SettingsProfile() {
 					<div>
 						<Label htmlFor="email">Email address</Label>
 
-						<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+						<p className="mt-1 text-sm text-muted-foreground">
 							This email is used to access your account.
 						</p>
 					</div>
 
 					<div className="relative">
-						<Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
+						<Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
 						<Input
 							id="email"
@@ -207,10 +229,7 @@ export default function SettingsProfile() {
 							value={newEmail}
 							onChange={(e) => setNewEmail(e.target.value)}
 							disabled={savingEmail}
-							className="h-10 rounded-xl border-orange-200 pl-9 pr-10 
-							 bg-orange-50/30 text-zinc-900 focus-visible:border-orange-400
-							  focus-visible:ring-orange-500/20 dark:border-orange-500/20
-							   dark:bg-zinc-800/50 dark:text-zinc-100"
+							className="h-10 rounded-xl border-border pl-9 pr-10 bg-background text-foreground focus-visible:border-ring"
 						/>
 					</div>
 
@@ -219,7 +238,7 @@ export default function SettingsProfile() {
 						<Label htmlFor="email-password">Current password</Label>
 
 						<div className="relative">
-							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
+							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
 							<Input
 								id="email-password"
@@ -229,16 +248,13 @@ export default function SettingsProfile() {
 								value={emailPassword}
 								onChange={(e) => setEmailPassword(e.target.value)}
 								disabled={savingEmail}
-								className="h-10 rounded-xl border-orange-200 pl-9 pr-10 
-								 bg-orange-50/30 text-zinc-900 focus-visible:border-orange-400
-								  focus-visible:ring-orange-500/20 dark:border-orange-500/20
-								   dark:bg-zinc-800/50 dark:text-zinc-100 pl-9 pr-10"
+								className="h-10 rounded-xl border-border pl-9 pr-10 bg-background text-foreground focus-visible:border-ring"
 							/>
 
 							<button
 								type="button"
 								onClick={() => setShowEmailPassword(!showEmailPassword)}
-								className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400"
+								className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
 							>
 								{showEmailPassword ? (
 									<EyeOff className="h-4 w-4" />
@@ -249,20 +265,20 @@ export default function SettingsProfile() {
 						</div>
 					</div>
 
-					{emailError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{emailError}</p>}
-					{emailNotice && <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">{emailNotice}</p>}
-					<div className="flex justify-end pt-2 [&_button]:rounded-xl [&_button]:bg-gradient-to-r [&_button]:from-orange-500 [&_button]:via-orange-400 [&_button]:to-amber-500 [&_button]:text-white [&_button]:hover:from-orange-600 [&_button]:hover:via-orange-500 [&_button]:hover:to-amber-600">
+					{emailError && <p role="alert" className="text-sm text-negative">{emailError}</p>}
+					{emailNotice && <p role="status" className="text-sm text-positive">{emailNotice}</p>}
+					<div className="flex justify-end pt-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:text-primary-foreground [&_button]:hover:bg-primary/90">
 						<Button onClick={handleEmailUpdate} disabled={savingEmail}>{savingEmail ? "Saving..." : "Change email"}</Button>
 					</div>
 				</div>
 			</section>
 
 			{/* Password */}
-			<section className="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
+			<section className="rounded-2xl border border-border bg-card">
 				<div className="p-6">
-					<h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Password</h2>
+					<h2 className="text-lg font-semibold text-foreground">Password</h2>
 
-					<p className="text-sm text-zinc-600 dark:text-zinc-300">
+					<p className="text-sm text-muted-foreground">
 						Update your password to keep your account secure.
 					</p>
 				</div>
@@ -275,7 +291,7 @@ export default function SettingsProfile() {
 						<Label htmlFor="current-password">Current password</Label>
 
 						<div className="relative">
-							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
+							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
 							<Input
 								id="current-password"
@@ -283,13 +299,13 @@ export default function SettingsProfile() {
 								type={showCurrent ? "text" : "password"}
 								value={currentPassword}
 								onChange={(e) => setCurrentPassword(e.target.value)}
-								className="h-10 rounded-xl border-zinc-200 bg-zinc-50/50 pl-9 pr-10 focus-visible:ring-orange-500/20 dark:border-white/10 dark:bg-zinc-800/50"
+								className="h-10 rounded-xl border-border bg-surface-raised pl-9 pr-10"
 							/>
 
 							<button
 								type="button"
 								onClick={() => setShowCurrent(!showCurrent)}
-								className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400"
+								className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
 							>
 								{showCurrent ? (
 									<EyeOff className="h-4 w-4" />
@@ -305,7 +321,7 @@ export default function SettingsProfile() {
 						<Label htmlFor="new-password">New password</Label>
 
 						<div className="relative">
-							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
+							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
 							<Input
 								id="new-password"
@@ -313,13 +329,13 @@ export default function SettingsProfile() {
 								type={showNew ? "text" : "password"}
 								value={newPassword}
 								onChange={(e) => setNewPassword(e.target.value)}
-								className="h-10 rounded-xl border-orange-200 pl-9 pr-10  bg-orange-50/30 text-zinc-900 focus-visible:border-orange-400 focus-visible:ring-orange-500/20 dark:border-orange-500/20 dark:bg-zinc-800/50 dark:text-zinc-100"
+								className="h-10 rounded-xl border-border pl-9 pr-10 bg-background text-foreground focus-visible:border-ring"
 							/>
 
 							<button
 								type="button"
 								onClick={() => setShowNew(!showNew)}
-								className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400"
+								className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
 							>
 								{showNew ? (
 									<EyeOff className="h-4 w-4" />
@@ -335,7 +351,7 @@ export default function SettingsProfile() {
 						<Label htmlFor="confirm-password">Confirm new password</Label>
 
 						<div className="relative">
-							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
+							<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 
 							<Input
 								id="confirm-password"
@@ -343,13 +359,13 @@ export default function SettingsProfile() {
 								type={showConfirm ? "text" : "password"}
 								value={confirmPassword}
 								onChange={(e) => setConfirmPassword(e.target.value)}
-								className="h-10 rounded-xl border-orange-200 pl-9 pr-10  bg-orange-50/30 text-zinc-900 focus-visible:border-orange-400 focus-visible:ring-orange-500/20 dark:border-orange-500/20 dark:bg-zinc-800/50 dark:text-zinc-100"
+								className="h-10 rounded-xl border-border pl-9 pr-10 bg-background text-foreground focus-visible:border-ring"
 							/>
 
 							<button
 								type="button"
 								onClick={() => setShowConfirm(!showConfirm)}
-								className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400"
+								className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary"
 							>
 								{showConfirm ? (
 									<EyeOff className="h-4 w-4" />
@@ -359,9 +375,9 @@ export default function SettingsProfile() {
 							</button>
 						</div>
 					</div>
-					{passwordError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{passwordError}</p>}
-					{passwordNotice && <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">{passwordNotice}</p>}
-					<div className="flex justify-end pt-2 [&_button]:rounded-xl [&_button]:bg-gradient-to-r [&_button]:from-orange-500 [&_button]:via-orange-400 [&_button]:to-amber-500 [&_button]:text-white [&_button]:hover:from-orange-600 [&_button]:hover:via-orange-500 [&_button]:hover:to-amber-600">
+					{passwordError && <p role="alert" className="text-sm text-negative">{passwordError}</p>}
+					{passwordNotice && <p role="status" className="text-sm text-positive">{passwordNotice}</p>}
+					<div className="flex justify-end pt-2 [&_button]:rounded-xl [&_button]:bg-primary [&_button]:text-primary-foreground [&_button]:hover:bg-primary/90">
 						<Button onClick={handlePasswordUpdate} disabled={savingPassword}>{savingPassword ? "Saving..." : "Update password"}
 
 						</Button>
@@ -369,94 +385,19 @@ export default function SettingsProfile() {
 				</div>
 			</section>
 
-			{user && <Organization orgId={user.org_id} isAdmin={user.role === "Admin"} />}
+			</>)}
 
-			{user && <TwoFactor enabled={!!user.is_2fa_enabled} />}
+			{tab === "organization" && user && <Organization orgId={user.org_id} isAdmin={user.role === "Admin"} />}
 
-			{/* GDPR section */}
-			<section className="rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
-				<div className="p-6">
-					<h2 className="text-lg font-semibold text-zinc-900 dark:text-white">Privacy & data</h2>
+			{tab === "security" && user && (<>
+				<SecurityOverview twoFactorOn={!!user.is_2fa_enabled} />
+				<TwoFactor enabled={!!user.is_2fa_enabled} />
+			</>)}
 
-					<p className="text-sm text-zinc-600 dark:text-zinc-300">
-						Your rights under the GDPR: get a copy of your data or delete your account.
-					</p>
+			{tab === "privacy" && <Privacy email={currentEmail} />}
+			{tab === "api" && user && <ApiKey orgId={user.org_id} />}
 				</div>
-
-				<Separator />
-
-				<div className="space-y-4 p-6">
-					<div>
-						<Label>Export my data</Label>
-						<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-							Download everything RedditLens stores about you as a JSON file.
-						</p>
-					</div>
-
-					{exportError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{exportError}</p>}
-					{exportNotice && <p role="status" className="text-sm text-emerald-600 dark:text-emerald-400">{exportNotice}</p>}
-
-					<div className="flex justify-end [&_button]:rounded-xl">
-						<Button variant="outline" onClick={handlexport} disabled={exporting}>
-							<Download className="h-4 w-4" />
-							{exporting ? "Preparing..." : "Export my data"}
-						</Button>
-					</div>
-				</div>
-
-				<Separator />
-
-				<div className="space-y-4 p-6">
-					<div>
-						<Label htmlFor="delete-password" className="text-red-600 dark:text-red-400">Delete my account</Label>
-						<p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
-							This permanently deletes your account. If you are the only member, your organization is deleted too. This cannot be undone.
-						</p>
-					</div>
-
-					<div className="relative">
-						<Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-600 dark:text-zinc-300" />
-
-						<Input
-							id="delete-password"
-							maxLength={MAX_PASSWORD_LENGTH}
-							type={showDeletePassword ? "text" : "password"}
-							autoComplete="current-password"
-							placeholder="Current password"
-							value={deletePassword}
-							onChange={(e) => { setDeletePassword(e.target.value); setConfirmDelete(false); }}
-							disabled={deleting}
-							className="h-10 rounded-xl border-orange-200 pl-9 pr-10  bg-orange-50/30 text-zinc-900 focus-visible:border-orange-400 focus-visible:ring-orange-500/20 dark:border-orange-500/20 dark:bg-zinc-800/50 dark:text-zinc-100"
-						/>
-
-						<button
-							type="button"
-							onClick={() => setShowDeletePassword(!showDeletePassword)}
-							className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-orange-600 dark:hover:text-orange-400"
-
-						>
-							{showDeletePassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-						</button>
-					</div>
-					{deleteError && <p role="alert" className="text-sm text-red-600 dark:text-red-400">{deleteError}</p>}
-					{confirmDelete && !deleteError && (
-						<p role="alert" className="text-sm text-red-600 dark:text-red-400">Click again to confirm. Your account will be deleted.</p>
-					)}
-
-					<div className="flex justify-end gap-2 [&_button]:rounded-xl">
-						{confirmDelete && (
-							<Button variant="outline" onClick={() => setConfirmDelete(false)} disabled={deleting}>Cancel</Button>
-						)}
-						<Button variant="destructive" onClick={handleDelete} disabled={deleting}>
-							<Trash2 className="h-4 w-4" />
-							{deleting ? "Deleting..." : confirmDelete ? "Yes, delete my account" : "Delete my account"}
-						</Button>
-					</div>
-				</div>
-			</section>
-			{
-				user && <ApiKey orgId={user.org_id} />
-			}
-		</div>
+			</div>
+		</PageShell>
 	);
 }
