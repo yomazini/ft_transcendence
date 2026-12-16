@@ -1,4 +1,5 @@
 "use client";
+import { Sparkles } from "lucide-react";
 
 import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -112,6 +113,7 @@ export default function FortyTwoCompletePage() {
 								{orgDescription.length}/{MAX_ORG_DESCRIPTION_CHARS}
 							</span>
 						</div>
+						<p className="flex items-start gap-1.5 text-xs text-muted-foreground"><Sparkles className="mt-px size-3.5 shrink-0 text-primary" aria-hidden="true" />Describe what you sell and who your customers are. RedditLens uses this to tailor every report to your business.</p>
 						<Textarea
 							id="orgDescription"
 							name="orgDescription"

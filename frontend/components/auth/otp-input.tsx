@@ -82,7 +82,7 @@ export function OtpInput({ value, onChange, length = 6, disabled, autoFocus, id 
 		<div className="flex items-center justify-center gap-2" role="group" aria-label="6-digit code">
 			{digits.map((digit, i) => (
 				<div key={i} className="flex items-center gap-2">
-					{i === length / 2 && <span className="h-0.5 w-3 rounded bg-zinc-300 dark:bg-white/20" aria-hidden />}
+					{i === length / 2 && <span className="h-0.5 w-3 rounded bg-surface-raised" aria-hidden />}
 					<input
 						ref={(el) => {
 							refs.current[i] = el;
@@ -100,7 +100,7 @@ export function OtpInput({ value, onChange, length = 6, disabled, autoFocus, id 
 						onKeyDown={(e) => handleKeyDown(i, e)}
 						onPaste={handlePaste}
 						onFocus={(e) => e.target.select()}
-						className="h-12 w-10 rounded-xl border border-zinc-200 bg-zinc-50/50 text-center text-xl font-semibold text-zinc-900 caret-violet-600 outline-none transition-colors focus-visible:border-violet-500 focus-visible:ring-3 focus-visible:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:w-11 dark:border-white/10 dark:bg-zinc-800/50 dark:text-white"
+						className="h-12 w-10 rounded-xl border border-border bg-surface-raised text-center text-xl font-semibold text-foreground caret-primary outline-none transition-colors focus-visible:border-violet-500 focus-visible:ring-3 focus-visible:ring-violet-500/20 disabled:cursor-not-allowed disabled:opacity-50 sm:h-14 sm:w-11"
 					/>
 				</div>
 			))}
