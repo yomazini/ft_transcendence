@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowBigUp, ChevronDown, ExternalLink, Search } from "lucide-react";
+import { ArrowBigUp, ChevronDown, Download, ExternalLink, Search } from "lucide-react";
 import { useJobsLive } from "@/hooks/useJobsLive";
 import { useSelectedJobId } from "@/hooks/useSelectedJob";
 import { getComments, type CommentRow, type CommentSort, type CommentTone } from "@/lib/api/comments";
 import { PageHeader, PageShell } from "@/components/dashboard/overview/page-header";
 import { Panel } from "@/components/dashboard/overview/panel";
 import { sentimentLabel } from "@/components/dashboard/overview/report-text";
+import { SentimentBar } from "@/components/comments/sentiment-bar";
+import { downloadCommentsCsv } from "@/lib/comments-csv";
+import { toast } from "@/lib/notify";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -90,6 +93,7 @@ export default function CommentsPage() {
 	const [sort, setSort] = useState<CommentSort>("top");
 	const [search, setSearch] = useState("");
 	const [page, setPage] = useState(0);
+	const [exporting, setExporting] = useState(false);
 	const q = useDebounced(search);
 
 	useEffect(() => setPage(0), [jobId, tone, sort, q]);
@@ -107,6 +111,19 @@ export default function CommentsPage() {
 	const matching = data?.matching ?? data?.comments.length ?? 0;
 	const pages = Math.max(1, Math.ceil(matching / PAGE_SIZE));
 
+	async function exportCsv() {
+		if (!jobId) return;
+		setExporting(true);
+		try {
+			const count = await downloadCommentsCsv(jobId, `${job?.name ?? "comments"}-comments`, { sort, q, tone });
+			toast.success(`${count} comments exported`);
+		} catch {
+			toast.error("Export failed. Try again in a minute.");
+		} finally {
+			setExporting(false);
+		}
+	}
+
 	return (
 		<PageShell>
 			<PageHeader
@@ -121,6 +138,16 @@ export default function CommentsPage() {
 					)
 				}
 				actions={
+					<>
+					<button
+						type="button"
+						onClick={exportCsv}
+						disabled={!data || matching === 0 || exporting}
+						className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm hover:bg-surface-raised disabled:opacity-40"
+					>
+						<Download className="size-4" aria-hidden="true" />
+						{exporting ? "Exporting…" : "Export CSV"}
+					</button>
 					<DropdownMenu>
 						<DropdownMenuTrigger
 							render={
@@ -142,6 +169,7 @@ export default function CommentsPage() {
 							))}
 						</DropdownMenuContent>
 					</DropdownMenu>
+					</>
 				}
 			/>
 
@@ -163,6 +191,8 @@ export default function CommentsPage() {
 					</label>
 				}
 			>
+				{data && <SentimentBar positive={data.positive} neutral={data.neutral} negative={data.negative} />}
+
 				<div className="mb-4 flex flex-wrap items-center gap-3">
 					<div role="tablist" aria-label="Filter by sentiment" className="inline-flex rounded-xl border border-border bg-surface-raised p-0.5">
 						{TONES.map((t) => (
