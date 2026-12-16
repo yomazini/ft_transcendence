@@ -1,72 +1,54 @@
 import { type Payment } from "@/lib/api/billing";
 import { formatAmount, formatDate } from "@/lib/billing/utils";
-import { CreditCard, Download } from "lucide-react";
+import { Download, ExternalLink, Receipt } from "lucide-react";
+import { StatusBadge } from "./StatusBadge";
 
 export default function PaymentHistory({ payments }: { payments: Payment[] }) {
   return (
     <section>
-      <h2 className="text-xl font-semibold text-zinc-900 dark:text-white mt-20">
-        Payment history
-      </h2>
-      <div className="mt-5 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
-        {payments.length === 0 ? (
-          <div className="flex flex-col items-center p-12 text-center">
-            <div className="mb-3 rounded-xl bg-orange-50 p-3 text-orange-600 dark:bg-orange-500/10 dark:text-orange-400">
-              <CreditCard className="size-7" />
-            </div>
-            <p className="font-medium">No payments yet</p>
-            <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
-              Your payment history will appear here.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-zinc-200 bg-zinc-50 text-zinc-500 dark:border-white/10 dark:bg-zinc-800/50 dark:text-zinc-400">
-                <tr>
-                  <th className="px-5 py-4 font-medium">Date</th>
-                  <th className="px-5 py-4 font-medium">Amount</th>
-                  <th className="px-5 py-4 font-medium">Status</th>
-                  <th className="px-5 py-4 font-medium">Invoice</th>
-                </tr>
-              </thead>
-              <tbody>
-                {payments.map((payment) => (
-                  <tr
-                    key={payment.id}
-                    className="border-b border-zinc-100 last:border-0 dark:border-white/10"
-                  >
-                    <td className="px-5 py-4 text-zinc-700 dark:text-zinc-300">
-                      {formatDate(payment.created_at)}
-                    </td>
-                    <td className="px-5 py-4">
-                      {formatAmount(payment.amount_cents, payment.currency)}
-                    </td>
-                    <td className="px-5 py-4 capitalize">
-                      {payment.status ?? "Unknown"}
-                    </td>
-                    <td className="px-5 py-4">
-                      {payment.invoice_pdf ? (
-                        <a
-                          href={payment.invoice_pdf}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 text-orange-600 hover:text-orange-500 dark:text-orange-400"
-                        >
-                          <Download className="size-4" />
-                          PDF
-                        </a>
-                      ) : (
-                        "—"
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+      <div className="flex items-baseline justify-between">
+        <h2 className="text-lg font-semibold">Payments</h2>
+        {payments.length > 0 && <p className="text-sm text-muted-foreground">{payments.length} invoice{payments.length === 1 ? "" : "s"}</p>}
       </div>
+
+      {payments.length === 0 ? (
+        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-dashed border-border p-5">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-surface-raised text-muted-foreground">
+            <Receipt className="size-5" aria-hidden="true" />
+          </span>
+          <div>
+            <p className="text-sm font-medium">No payments yet</p>
+            <p className="text-sm text-muted-foreground">Invoices show up here after your first upgrade.</p>
+          </div>
+        </div>
+      ) : (
+        <ul className="mt-4 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
+          {payments.map((payment) => (
+            <li key={payment.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-4">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-muted-foreground">
+                <Receipt className="size-4" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="font-mono text-sm font-medium">{formatAmount(payment.amount_cents, payment.currency)}</p>
+                <p className="text-xs text-muted-foreground">{formatDate(payment.created_at)}</p>
+              </div>
+              <StatusBadge status={payment.status ?? "Unknown"} />
+              <div className="flex items-center gap-1">
+                {payment.invoice_url && (
+                  <a href={payment.invoice_url} target="_blank" rel="noopener noreferrer" aria-label="Open invoice" className="rounded-lg p-2 text-muted-foreground hover:bg-surface-raised hover:text-foreground">
+                    <ExternalLink className="size-4" />
+                  </a>
+                )}
+                {payment.invoice_pdf && (
+                  <a href={payment.invoice_pdf} target="_blank" rel="noopener noreferrer" aria-label="Download invoice PDF" className="rounded-lg p-2 text-muted-foreground hover:bg-surface-raised hover:text-foreground">
+                    <Download className="size-4" />
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

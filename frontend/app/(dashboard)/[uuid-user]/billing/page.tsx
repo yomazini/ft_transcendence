@@ -1,10 +1,9 @@
 "use client";
 
 import AvailablePlans from "@/components/billing/AvailablePlans";
-import BillingHeader from "@/components/billing/BillingHeader";
+import { PageHeader, PageShell } from "@/components/dashboard/overview/page-header";
 import CurrentPlanCard from "@/components/billing/CurrentPlanCard";
 import PaymentHistory from "@/components/billing/PaymentHistory";
-import TeamUsageCard from "@/components/billing/TeamUsageCard";
 import { type Billing, getBilling, getPayments, Payment } from "@/lib/api/billing";
 import { useEffect, useState } from "react";
 
@@ -38,19 +37,25 @@ export default function BillingPage() {
   if (!billingInformation || !payments) {
     // || !payments
     return (
-      <div className="">Loding</div>
+      <PageShell narrow>
+        <PageHeader title="Billing" description="Your plan, team seats and payments." />
+        <div className="space-y-4" aria-busy="true">
+          <div className="h-64 animate-pulse rounded-2xl bg-surface-raised" />
+          <div className="h-24 animate-pulse rounded-2xl bg-surface-raised" />
+          <div className="h-24 animate-pulse rounded-2xl bg-surface-raised" />
+        </div>
+      </PageShell>
     )
   }
 
   return (
-    <div className="page-d">
-      <BillingHeader />
-      <div className="grid gap-4 md:grid-cols-2">
+    <PageShell narrow>
+      <PageHeader title="Billing" description="Your plan, team seats and payments." />
+      <div className="flex flex-col gap-12">
         <CurrentPlanCard billinginfo={billingInformation} onCancelledPlan={loadBilling} />
-        <TeamUsageCard billinginfo={billingInformation} />
+        <AvailablePlans billinginfo={billingInformation} onPlanChanged={loadBilling} />
+        <PaymentHistory payments={payments} />
       </div>
-      <AvailablePlans billinginfo={billingInformation} onPlanChanged={loadBilling}/>
-      <PaymentHistory payments={payments} />
-    </div>
+    </PageShell>
   )
 }

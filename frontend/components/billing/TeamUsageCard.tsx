@@ -14,19 +14,19 @@ export default function TeamUsageCard({ billinginfo }: { billinginfo: Billing | 
     );
 
     return (
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-white/10 dark:bg-zinc-900/60">
+        <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex items-center gap-2">
-                <Users className="size-5 text-orange-600 dark:text-orange-400" />
-                <h2 className="font-semibold text-zinc-900 dark:text-white"> Team usage</h2>
+                <Users className="size-5 text-primary" />
+                <h2 className="font-semibold text-foreground"> Team usage</h2>
             </div>
-            <p className="mt-7 text-3xl font-semibold text-zinc-900 dark:text-white">
+            <p className="mt-7 text-3xl font-semibold text-foreground">
                 {billinginfo.member_count}
-                <span className="text-base font-normal text-zinc-700 dark:text-zinc-300"> / {billinginfo.max_users} members</span>
+                <span className="text-base font-normal text-foreground"> / {billinginfo.max_users} members</span>
             </p>
-            <div className="mt-5 h-2 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
-                <div className="h-full rounded-full bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 transition-all" style={{ width: `${usagePercentage}%` }} />
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-surface-raised">
+                <div className="h-full rounded-full bg-primary font-medium text-primary-foreground hover:bg-primary/90 transition-all" style={{ width: `${usagePercentage}%` }} />
             </div>
-            <p className="mt-3 text-sm text-zinc-700 dark:text-zinc-300">
+            <p className="mt-3 text-sm text-foreground">
                 {Math.max(0, billinginfo.max_users - billinginfo.member_count)} seats available on your current plan.
             </p>
         </div>

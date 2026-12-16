@@ -1,63 +1,63 @@
 import { type PaidPlan } from "@/lib/api/billing";
 import { PLANS } from "@/lib/billing/plans";
-import { ArrowUpRight, Check, Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
 
 type Plan = (typeof PLANS)[number];
 
-export function PlanCard({ plan, current, canCheckout, processingPlan, onCheckout }: {
+export function PlanCard({ plan, current, direction, processingPlan, onCheckout }: {
   plan: Plan;
   current: boolean;
-  canCheckout: boolean;
+  direction: "up" | "down" | "same";
   processingPlan: PaidPlan | null;
   onCheckout: (plan: PaidPlan) => void;
 }) {
-  const isFree = plan.id === "free";
+  const isFree = plan.id === "Free";
+  const busy = processingPlan === plan.id;
 
   return (
-    <div className={`relative flex flex-col rounded-2xl border bg-white p-6 shadow-sm dark:bg-zinc-900/60 ${current ? "border-orange-500 ring-1 ring-orange-500" : "border-zinc-200 dark:border-white/10"
-      }`}>
-      {current && (
-        <span className="absolute -top-3 right-4 rounded-full bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 px-3 py-1 text-xs font-medium text-white">Current plan</span>
-      )}
+    <li className={`flex flex-col gap-4 rounded-2xl border p-5 transition-colors sm:flex-row sm:items-center sm:gap-6 ${current ? "border-primary/60 bg-primary/5" : "border-border bg-card hover:border-foreground/20"}`}>
+      <span aria-hidden="true" className={`hidden size-5 shrink-0 items-center justify-center rounded-full border-2 sm:flex ${current ? "border-primary" : "border-border"}`}>
+        {current && <span className="size-2 rounded-full bg-primary" />}
+      </span>
 
-      <h3 className="text-xl font-semibold text-zinc-900 dark:text-white">{plan.name}</h3>
-
-      <p className="mt-2 min-h-10 text-sm text-zinc-700 dark:text-zinc-300">{plan.description}</p>
-
-      <div className="mt-5">
-        <span className="text-4xl font-bold text-zinc-900 dark:text-white">${plan.price}</span>
-        <span className="text-sm text-zinc-700 dark:text-zinc-300"> / month</span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <h3 className="font-semibold">{plan.name}</h3>
+          {current && <span className="rounded-full bg-primary px-2 py-0.5 text-[11px] font-medium text-primary-foreground">Your plan</span>}
+          {plan.id === "Premium" && !current && <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[11px] text-muted-foreground">Most popular</span>}
+        </div>
+        <p className="mt-0.5 text-sm text-muted-foreground">{plan.description}</p>
+        <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-mono text-xs text-muted-foreground">
+          <span>{plan.maxUsers} members</span>
+          <span>{plan.maxJobs} analyses</span>
+        </p>
       </div>
 
-      <div className="my-6 border-t border-zinc-100 dark:border-white/10" />
+      <p className="shrink-0 sm:w-28 sm:text-right">
+        <span className="font-mono text-2xl font-medium">${plan.price}</span>
+        <span className="text-xs text-muted-foreground"> / mo</span>
+      </p>
 
-      <ul className="mb-8 flex-1 space-y-3">
-        {plan.features.map((feature) => (
-          <li key={feature} className="flex items-start gap-2 text-sm text-zinc-700 dark:text-zinc-300">
-            <Check className="mt-0.5 size-4 shrink-0 text-orange-600 dark:text-orange-400" />
-            {feature}
-          </li>
-        ))}
-      </ul>
-
-      {isFree ? (
-        <button type="button" disabled className="w-full rounded-xl border border-zinc-200 px-4 py-2.5 text-sm text-zinc-500 dark:border-white/10">Free plan</button>
-      ) : current ? (
-        <button type="button" disabled className="w-full rounded-xl bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400">Current plan</button>
-      ) : (
-        <button
-          type="button"
-          disabled={!canCheckout || processingPlan !== null}
-          onClick={() => onCheckout(plan.id as PaidPlan)}
-          className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 px-4 py-2.5 text-sm font-semibold text-white hover:from-orange-600 hover:to-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
-        >
-          {processingPlan === plan.id ? (
-            <><Loader2 className="size-4 animate-spin" />Processing...</>
-          ) : (
-            <>Choose {plan.name}<ArrowUpRight className="size-4" /></>
-          )}
-        </button>
-      )}
-    </div>
+      <div className="shrink-0 sm:w-40">
+        {current ? (
+          <p className="text-center text-sm text-muted-foreground sm:text-right">Current plan</p>
+        ) : isFree ? (
+          <p className="text-center text-xs text-muted-foreground sm:text-right">Cancel your subscription to switch</p>
+        ) : (
+          <button
+            type="button"
+            disabled={processingPlan !== null}
+            onClick={() => onCheckout(plan.id as PaidPlan)}
+            className={`group inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${direction === "up" ? "bg-primary text-primary-foreground hover:bg-primary/90" : "border border-border hover:bg-surface-raised"}`}
+          >
+            {busy ? (
+              <><Loader2 className="size-4 animate-spin" aria-hidden="true" />Processing…</>
+            ) : (
+              <>{direction === "up" ? "Upgrade" : "Switch"} to {plan.name}<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></>
+            )}
+          </button>
+        )}
+      </div>
+    </li>
   );
 }
