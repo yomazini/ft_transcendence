@@ -34,9 +34,9 @@ export function RoleConfirmButton({role, roles, trigger, cancel, confirm, title,
 		<Dialog> 
 			<DialogTrigger render={trigger}>
 			</DialogTrigger>
-			<DialogContent className={danger ? "border-2 border-red-800 shadow-xl shadow-red-950/20" : ""}>
+			<DialogContent className={danger ? "border-negative/40" : ""}>
 				<DialogHeader>
-					{title && <DialogTitle>{danger && <TriangleAlert/>}{title}</DialogTitle>}
+					{title && <DialogTitle className="flex items-center gap-2">{danger && <TriangleAlert className="size-4 text-negative" aria-hidden="true" />}{title}</DialogTitle>}
 					{description && (<DialogDescription>{description}</DialogDescription>)}
 				</DialogHeader>
 				{children}
