@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useMemo } from "react";
 import { toast } from "@/lib/notify";
+import { reportToMarkdown } from "@/lib/report-markdown";
 import { Activity, ChevronDown, Download, MessageSquareText, MessagesSquare, Plus, Smile, Users } from "lucide-react";
 
 import { FactorsCard } from "@/components/dashboard/home/Factors";
@@ -55,6 +56,19 @@ export default function DashboardPage() {
 	const total = summary?.total ?? 0;
 	const positiveShare = total ? (summary!.positive / total) * 100 : 0;
 	const score = ((average + 1) / 2) * 100;
+
+	async function copyMarkdown() {
+		if (!report) {
+			toast.error("Pick a finished analysis first.");
+			return;
+		}
+		try {
+			await navigator.clipboard.writeText(reportToMarkdown(report, job));
+			toast.success("Report copied as Markdown. Paste it in Notion, Slack or a doc.");
+		} catch {
+			toast.error("Your browser blocked the clipboard.");
+		}
+	}
 
 	async function handleExport(format: "CSV" | "XLSX") {
 		try {
@@ -112,6 +126,7 @@ export default function DashboardPage() {
 						<DropdownMenuContent align="end">
 							<DropdownMenuItem onClick={() => handleExport("CSV")}>CSV</DropdownMenuItem>
 							<DropdownMenuItem onClick={() => handleExport("XLSX")}>Excel (XLSX)</DropdownMenuItem>
+							<DropdownMenuItem onClick={copyMarkdown}>Copy as Markdown</DropdownMenuItem>
 						</DropdownMenuContent>
 					</DropdownMenu>
 					<button type="button" onClick={openChat} disabled={!id} className="inline-flex h-9 items-center gap-2 rounded-xl border border-border bg-card px-3 text-sm hover:bg-surface-raised disabled:opacity-50">
