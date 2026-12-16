@@ -104,6 +104,7 @@ class CommentCitation(BaseModel):
     upvotes: int
     sentiment_score: float | None = None
     created_at: str | None = None
+    permalink: str | None = None
 
 
 class RagQueryResponse(BaseModel):
@@ -164,6 +165,7 @@ async def query_rag(payload: RagQueryRequest):
                 else None
             ),
             created_at=str(c.get("created_at") or ""),
+            permalink=c.get("permalink"),
         )
         for c in reranked
     ]

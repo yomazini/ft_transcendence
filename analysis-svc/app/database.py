@@ -146,7 +146,7 @@ async def search_comments_by_vector(
     pool = await get_pool()
     embedding_str = "[" + ",".join(str(v) for v in query_embedding) + "]"
     query = """
-        SELECT id, job_id, text, author, upvotes, sentiment_score, created_at,
+        SELECT id, job_id, text, author, upvotes, sentiment_score, created_at, permalink,
                1 - (embedding <=> $1::vector) AS similarity
         FROM "Comments"
         WHERE job_id = $2 AND embedding IS NOT NULL
