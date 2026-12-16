@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { ArrowBigUp } from "lucide-react";
 import { useReportComments } from "@/hooks/useReportComments";
 import type { CommentSort } from "@/lib/api/comments";
@@ -16,6 +18,7 @@ const TONE = {
 export function TopComments({ jobId }: { jobId: string | null }) {
 	const [sort, setSort] = useState<CommentSort>("top");
 	const { summary, loading, error } = useReportComments(jobId, sort, "", 5);
+	const userId = useParams<{ "uuid-user": string }>()["uuid-user"];
 
 	return (
 		<Panel
@@ -64,6 +67,14 @@ export function TopComments({ jobId }: { jobId: string | null }) {
 						);
 					})}
 				</ul>
+			)}
+			{jobId && summary && summary.total > 0 && (
+				<Link
+					href={`/${userId}/comments?job=${jobId}`}
+					className="mt-4 self-start text-xs font-medium text-primary hover:underline"
+				>
+					See all {summary.total} comments
+				</Link>
 			)}
 		</Panel>
 	);

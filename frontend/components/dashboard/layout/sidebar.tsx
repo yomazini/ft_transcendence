@@ -4,6 +4,7 @@ import { LogoMark } from "@/components/brand/logo";
 import {
 	CreditCard,
 	LayoutDashboard,
+	MessagesSquare,
 	Radar,
 	Users,
 	ChevronRight,
@@ -35,6 +36,7 @@ import { useState } from "react";
 const dashboardItems = [
 	{ title: "Overview", page: "dashboard", icon: LayoutDashboard },
 	{ title: "Analyses", page: "new_job", icon: Radar, badge: "running" as const },
+	{ title: "Comments", page: "comments", icon: MessagesSquare },
 	{ title: "Members", page: "members", icon: Users },
 	{ title: "Billing", page: "billing", icon: CreditCard, adminOnly: true },
 ]
