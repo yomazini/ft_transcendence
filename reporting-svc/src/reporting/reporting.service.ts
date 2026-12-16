@@ -247,18 +247,10 @@ export class ReportingService {
 				"There is no report with this ID, or this report has no comments.",
 			);
 		}
-		const daily = new Map<string, SentimentPoint>();
-		for (const report of allReports) {
-			const day = report.created_at.toISOString().slice(0, 10);
-
-			if (!daily.has(day)) {
-				daily.set(day, {
-					day,
-					sentiment_score: report.sentiment_score ?? 0,
-				});
-			}
-		}
-		return Array.from(daily.values());
+		return allReports.map((report) => ({
+			day: report.created_at.toISOString(),
+			sentiment_score: report.sentiment_score ?? 0,
+		}));
 	}
 
 	async getLastReport(id: string, ex: boolean): Promise<ReportDetails> {
