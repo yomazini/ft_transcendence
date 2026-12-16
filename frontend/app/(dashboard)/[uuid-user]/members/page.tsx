@@ -3,7 +3,10 @@
 import { useState, type FormEvent } from "react";
 import { Identicon } from "@/components/brand/identicon";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Trash2, UserPlus } from "lucide-react";
+import { Eye, LineChart, ShieldCheck, Trash2, UserPlus, type LucideIcon } from "lucide-react";
+import { PageHeader, PageShell } from "@/components/dashboard/overview/page-header";
+import { RoleConfirmButton } from "@/components/new-job/RoleConfirmButton";
+import { ActivityLog } from "@/components/members/activity-log";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useMembers } from "@/hooks/useMembers";
@@ -11,6 +14,12 @@ import { changeRole, inviteMember, removeMember } from "@/lib/api/members";
 import { isValidEmail, MAX_EMAIL_LENGTH, type Role } from "@/lib/auth";
 
 const ROLES: Role[] = ["Admin", "Analyst", "Viewer"];
+
+const ROLE_INFO: Record<Role, { icon: LucideIcon; text: string }> = {
+	Admin: { icon: ShieldCheck, text: "Everything: members, billing, delete analyses" },
+	Analyst: { icon: LineChart, text: "Start, rename and re-run analyses" },
+	Viewer: { icon: Eye, text: "Read reports and ask the AI" },
+};
 
 export default function MembersPage() {
 	const queryClient = useQueryClient();
@@ -22,7 +31,10 @@ export default function MembersPage() {
 	const [notice, setNotice] = useState<string>("");
 	const [problem, setProblem] = useState<string>("");
 
-	const refresh = () => queryClient.invalidateQueries({ queryKey: ["members"] });
+	const refresh = () => {
+		queryClient.invalidateQueries({ queryKey: ["members"] });
+		queryClient.invalidateQueries({ queryKey: ["activity"] });
+	};
 	const onError = (err: Error) => {
 		setNotice("");
 		setProblem(err.message);
@@ -32,6 +44,7 @@ export default function MembersPage() {
 		mutationFn: () => inviteMember(orgId as string, email.trim(), role),
 		onSuccess: () => {
 			setProblem("");
+			queryClient.invalidateQueries({ queryKey: ["activity"] });
 			setNotice(`Invitation sent to ${email.trim()}.`);
 			setEmail("");
 		},
@@ -63,18 +76,37 @@ export default function MembersPage() {
 		invite.mutate();
 	}
 
+	const counts = ROLES.map((r) => ({ role: r, count: members.filter((m) => m.role === r).length }));
+
 	return (
-		<main className="page-d"> {/*mx-auto w-full max-w-9xl space-y-5 p-4 sm:p-5 lg:p-6*/}
-			<section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900/60 sm:p-6">
-				<h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white">
-					Members
-				</h1>
-				<p className="mt-1.5 text-sm text-zinc-600 dark:text-zinc-300">
-					People in your organization and their role.
-					{!isAdmin && " Only an Admin can invite or change members."}
-				</p>
-				{isAdmin && (
-					<form className="mt-6 flex flex-col gap-3 sm:flex-row" onSubmit={handleInvite} noValidate>
+		<PageShell narrow>
+			<PageHeader
+				title="Members"
+				description={isAdmin ? "Invite people and choose what they can do." : "People in your organization. Only an Admin can invite or change members."}
+			/>
+
+			<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+				{counts.map(({ role: r, count }) => {
+					const info = ROLE_INFO[r];
+					return (
+						<div key={r} className="flex items-start gap-3 rounded-2xl border border-border bg-card p-4">
+							<span className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-raised text-foreground">
+								<info.icon className="size-4" aria-hidden="true" />
+							</span>
+							<div className="min-w-0">
+								<p className="text-sm font-medium">{r} <span className="ml-1 font-mono text-xs text-muted-foreground">{count}</span></p>
+								<p className="text-xs leading-snug text-muted-foreground">{info.text}</p>
+							</div>
+						</div>
+					);
+				})}
+			</div>
+
+			{isAdmin && (
+				<section className="rounded-2xl border border-border bg-card p-5">
+					<h2 className="text-sm font-semibold">Invite a teammate</h2>
+					<p className="mt-0.5 text-xs text-muted-foreground">They get an email link that is valid for 48 hours.</p>
+					<form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={handleInvite} noValidate>
 						<Input
 							aria-label="Email to invite"
 							type="email"
@@ -83,102 +115,92 @@ export default function MembersPage() {
 							maxLength={MAX_EMAIL_LENGTH}
 							onChange={(e) => setEmail(e.target.value)}
 							disabled={invite.isPending}
-							className="h-10 rounded-xl border-orange-200 bg-orange-50/30 text-zinc-900 placeholder:text-zinc-500 focus-visible:border-orange-400 focus-visible:ring-orange-500/20 dark:border-orange-500/20 dark:bg-zinc-800/50 dark:text-zinc-100 sm:flex-1"
+							className="h-10 rounded-xl sm:flex-1"
 						/>
 						<select
 							aria-label="Role of the invited member"
-							className="h-10 rounded-xl border border-orange-200 bg-white px-3 text-sm text-zinc-800 outline-none focus:border-orange-400 dark:border-orange-500/20 dark:bg-zinc-800 dark:text-zinc-100"
+							className="h-10 rounded-xl border border-border bg-background px-3 text-sm outline-none focus:border-ring"
 							value={role}
 							onChange={(e) => setRole(e.target.value as Role)}
 							disabled={invite.isPending}
 						>
-							{ROLES.map((r) => (
-								<option key={r} value={r}>
-									{r}
-								</option>
-							))}
+							{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
 						</select>
-						<Button
-							type="submit"
-							disabled={invite.isPending}
-							className="h-10 gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 px-5 text-white hover:from-orange-600 hover:via-orange-500 hover:to-amber-600 dark:text-zinc-950"
-						>
-							<UserPlus className="size-4" />
-							{invite.isPending ? "Sending..." : "Invite"}
+						<Button type="submit" disabled={invite.isPending} className="h-10 gap-2 rounded-xl px-5">
+							<UserPlus className="size-4" aria-hidden="true" />
+							{invite.isPending ? "Sending…" : "Send invite"}
 						</Button>
 					</form>
-				)}
+					{notice && <p role="status" className="mt-3 rounded-lg bg-positive/10 px-3 py-2 text-sm text-positive">{notice}</p>}
+					{problem && <p role="alert" className="mt-3 rounded-lg bg-negative/10 px-3 py-2 text-sm text-negative">{problem}</p>}
+				</section>
+			)}
 
-				{notice && (
-					<p role="status" className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400">
-						{notice}
-					</p>
-				)}
-				{problem && (
-					<p role="alert" className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600 dark:bg-red-500/10 dark:text-red-400">
-						{problem}
-					</p>
-				)}
+			<section className="rounded-2xl border border-border bg-card">
+				<header className="px-5 pt-5">
+					<h2 className="text-sm font-semibold">Team</h2>
+					<p className="mt-0.5 text-xs text-muted-foreground">{members.length} member{members.length === 1 ? "" : "s"}</p>
+				</header>
+				<div className="p-2 pt-3">
+					{loading ? (
+						<ul className="flex flex-col gap-2 p-3" aria-busy="true">
+							{[0, 1, 2].map((i) => <li key={i} className="h-12 animate-pulse rounded-xl bg-surface-raised" />)}
+						</ul>
+					) : error ? (
+						<p className="p-3 text-sm text-negative">{error.message}</p>
+					) : (
+						<ul className="flex flex-col">
+							{members.map((member) => {
+								const isMe = member.id === me?.id;
+								const Icon = ROLE_INFO[member.role as Role]?.icon ?? Eye;
+								return (
+									<li key={member.id} className="flex items-center gap-3 rounded-xl px-3 py-2.5 hover:bg-surface-raised/60">
+										<Identicon seed={member.id} size={36} />
+										<div className="min-w-0 flex-1">
+											<p className="truncate text-sm font-medium">
+												{member.email}
+												{isMe && <span className="ml-2 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-medium text-accent-foreground">you</span>}
+											</p>
+											<p className="text-xs text-muted-foreground">Joined {new Date(member.created_at).toLocaleDateString()}</p>
+										</div>
+										{isAdmin && !isMe ? (
+											<select
+												aria-label={`Role of ${member.email}`}
+												className="h-8 rounded-lg border border-border bg-background px-2 text-xs outline-none focus:border-ring"
+												value={member.role}
+												onChange={(e) => updateRole.mutate({ userId: member.id, role: e.target.value as Role })}
+												disabled={updateRole.isPending}
+											>
+												{ROLES.map((r) => <option key={r} value={r}>{r}</option>)}
+											</select>
+										) : (
+											<span className="inline-flex items-center gap-1 rounded-full bg-surface-raised px-2 py-0.5 text-[11px] text-muted-foreground">
+												<Icon className="size-3" aria-hidden="true" /> {member.role}
+											</span>
+										)}
+										{isAdmin && !isMe ? (
+											<RoleConfirmButton
+												role={me?.role ?? null}
+												roles={["Admin"]}
+												trigger={<Button variant="ghost" size="icon" aria-label={`Remove ${member.email}`} className="hover:text-negative" disabled={remove.isPending}><Trash2 className="size-4" /></Button>}
+												cancel={<Button variant="outline">Cancel</Button>}
+												confirm={<Button variant="destructive" onClick={() => remove.mutate(member.id)}>Remove</Button>}
+												title={`Remove ${member.email}?`}
+												description="Their account is deleted and they lose access right away. This cannot be undone."
+												danger={true}
+											/>
+										) : (
+											<span className="size-9" aria-hidden="true" />
+										)}
+									</li>
+								);
+							})}
+						</ul>
+					)}
+				</div>
 			</section>
 
-			<section className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-zinc-900/60 sm:p-6">
-				{loading ? (
-					<p className="text-sm text-zinc-600 dark:text-zinc-300">Loading members...</p>
-				) : error ? (
-					<p className="text-sm text-red-600 dark:text-red-400">{error.message}</p>
-				) : (
-					<ul className="divide-y divide-zinc-100 dark:divide-white/10">
-						{members.map((member) => {
-							const isMe = member.id === me?.id;
-							return (
-								<li key={member.id} className="flex items-center gap-3 py-4 text-sm">
-									<Identicon seed={member.id} size={32} />
-									<span className="min-w-0 flex-1 truncate font-medium text-zinc-900 dark:text-zinc-100">
-										{member.email}
-										{isMe && <span className="ml-2 text-xs font-normal text-orange-600 dark:text-orange-400">(you)</span>}
-									</span>
-									<span className="hidden text-xs text-zinc-600 dark:text-zinc-300 sm:inline">
-										joined {new Date(member.created_at).toLocaleDateString()}
-									</span>
-									{isAdmin ? (
-										<select
-											aria-label={`Role of ${member.email}`}
-											className="h-9 rounded-lg border border-orange-200 bg-orange-50/30 px-3 text-sm text-zinc-800 outline-none focus:border-orange-400 dark:border-orange-500/20 dark:bg-zinc-800 dark:text-zinc-100"
-											value={member.role}
-											onChange={(e) => updateRole.mutate({ userId: member.id, role: e.target.value as Role })}
-											disabled={updateRole.isPending}
-										>
-											{ROLES.map((r) => (
-												<option key={r} value={r}>
-													{r}
-												</option>
-											))}
-										</select>
-									) : (
-										<span className="w-20 text-right text-xs font-medium text-zinc-700 dark:text-zinc-200">{member.role}</span>
-									)}
-									{isAdmin && !isMe && (
-										<Button
-											variant="ghost"
-											size="icon"
-											aria-label={`Remove ${member.email}`}
-											onClick={() => {
-												if (window.confirm(`Remove ${member.email}? Their account will be deleted.`)) {
-													remove.mutate(member.id);
-												}
-											}}
-											disabled={remove.isPending}
-											className="rounded-lg text-zinc-500 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/10 dark:hover:text-red-400"
-										>
-											<Trash2 className="size-4 text-destructive" />
-										</Button>
-									)}
-								</li>
-							);
-						})}
-					</ul>
-				)}
-			</section>
-		</main>
+			{isAdmin && orgId && <ActivityLog orgId={orgId} />}
+		</PageShell>
 	);
 }
