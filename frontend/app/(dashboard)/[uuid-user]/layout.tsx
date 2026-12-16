@@ -7,19 +7,19 @@ import {
   SidebarTrigger,
   SidebarInset,
 } from "@/components/ui/sidebar";
-import { Toaster } from "sonner";
+import { ThemedToaster } from "@/components/dashboard/layout/themed-toaster";
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <AuthGuard>
-      <SidebarProvider className="w-full min-w-0 bg-gray-200 p-2 dark:bg-black">
+      <SidebarProvider className="w-full min-w-0 bg-sidebar">
         <AppSidebar />
-        <SidebarInset className="min-w-0 flex-1 border">
+        <SidebarInset className="min-w-0 flex-1 bg-background">
           <DashboardNavbar />
 
-          <Toaster position="bottom-right" theme="dark" richColors />
+          <ThemedToaster />
 
-          <main className="w-full min-w-0 max-w-full flex-1 p-3">
+          <main className="w-full min-w-0 max-w-full flex-1 p-3 sm:p-5">
             {children}
           </main>
         </SidebarInset>

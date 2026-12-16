@@ -226,11 +226,11 @@ export function VisualizerCard({ report }: { report: ReportDetails | null }) {
 
 	const color =
 		currentSentiment === null
-			? "text-gray-400"
+			? "text-muted-foreground"
 			: isPositive
 				? "text-green-500"
 				: isNegative
-					? "text-red-500"
+					? "text-negative"
 					: "text-amber-500";
 
 	const arrow = isPositive ? "↗" : isNegative ? "↘" : "→";
@@ -294,18 +294,18 @@ export function VisualizerCard({ report }: { report: ReportDetails | null }) {
 	}
 
 	return (
-		<Card className="w-full min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-colors dark:border-white/10 dark:bg-zinc-900/60 sm:p-6">
+		<Card className="w-full min-w-0 rounded-2xl border border-border bg-card p-5 shadow-sm transition-colors sm:p-6">
 			<CardHeader className="border-b">
 				<div className="flex flex-wrap items-start justify-between gap-4">
 					<div>
-						<CardTitle className="flex items-center gap-2 text-base text-gray-800">
-							<TrendingUp className="size-5 text-orange-500" />
-							<span className=" text-zinc-900 dark:text-white">
+						<CardTitle className="flex items-center gap-2 text-base text-foreground">
+							<TrendingUp className="size-5 text-primary" />
+							<span className="text-foreground">
 								VADER Sentiment Trend
 							</span>
 						</CardTitle>
 
-						<p className="mt-1 text-xs text-gray-400">
+						<p className="mt-1 text-xs text-muted-foreground">
 							+1.0 (Positive) to -1.0 (Negative)
 						</p>
 					</div>
@@ -317,9 +317,9 @@ export function VisualizerCard({ report }: { report: ReportDetails | null }) {
 								: `${currentSentiment > 0 ? "+" : ""}${currentSentiment.toFixed(2)} ${arrow}`}
 						</p>
 
-						<p className="text-xs text-gray-400">
+						<p className="text-xs text-muted-foreground">
 							Latest Sentiment:{" "}
-							<span className="font-medium text-gray-500">
+							<span className="font-medium text-muted-foreground">
 								{sentimentLabel}
 							</span>
 						</p>
@@ -449,16 +449,15 @@ export function VisualizerCard({ report }: { report: ReportDetails | null }) {
 			<CardContent className="min-w-0 overflow-hidden pt-6">
 				{!hasPoints ? (
 					<div className="flex h-[350px] flex-col items-center justify-center gap-2">
-						<div className="flex size-12 items-center justify-center rounded-full 
-						bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-300">
-							<TrendingUp className="size-6 text-gray-400" />
+						<div className="flex size-12 items-center justify-center rounded-full bg-accent text-primary">
+							<TrendingUp className="size-6 text-muted-foreground" />
 						</div>
 
-						<p className="text-sm font-medium text-gray-600">
+						<p className="text-sm font-medium text-muted-foreground">
 							No sentiment data available
 						</p>
 
-						<p className="text-center text-xs text-gray-400">
+						<p className="text-center text-xs text-muted-foreground">
 							Try another date range or sentiment filter.
 						</p>
 					</div>

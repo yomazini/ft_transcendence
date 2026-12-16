@@ -13,7 +13,7 @@ import Image from "next/image";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useSelectedJobId } from "@/hooks/useSelectedJob";
 import { useExportReport } from "@/hooks/use-exportReport";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 
 export default function Welcome() {
   const { name } = useCurrentUser();
@@ -39,19 +39,19 @@ export default function Welcome() {
   };
 
   return (
-    <section className="relative grid min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-orange-100 bg-gradient-to-br from-white via-orange-50/50 to-amber-100/70 shadow-sm dark:border-white/10 dark:from-zinc-950 dark:via-zinc-900 dark:to-orange-950/60 lg:grid-cols-3">
+    <section className="relative grid min-w-0 grid-cols-1 overflow-hidden rounded-2xl border border-border bg-gradient-to-br from-border via-primary/50 to-amber-100/70 shadow-sm lg:grid-cols-3">
 
-      <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-[65%] rounded-full bg-orange-200/40 blur-3xl dark:bg-orange-600/10" />
+      <div className="pointer-events-none absolute -right-20 -top-32 h-80 w-[65%] rounded-full bg-primary/40 blur-3xl" />
 
       <div className="relative z-10 flex min-h-[220px] min-w-0 flex-col justify-center gap-4 p-6 sm:p-8 lg:col-span-2">
 
         <div className="flex items-center gap-3">
-          <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-white sm:text-2xl">
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
             hi{name ? `, ${name}` : ""} 👋
           </h1>
         </div>
 
-        <p className="max-w-md text-sm leading-6 text-zinc-600 dark:text-zinc-400">
+        <p className="max-w-md text-sm leading-6 text-muted-foreground">
           Stay informed with today&apos;s analytics. Get a quick
           snapshot of key statistics.
         </p>
@@ -62,7 +62,7 @@ export default function Welcome() {
               render={
                 <Button
                   disabled={expLoading}
-                  className="h-10 gap-2 rounded-xl bg-gradient-to-r from-orange-500 via-orange-400 to-amber-500 px-5 font-medium text-white shadow-sm shadow-orange-500/20 transition-all hover:from-orange-600 hover:via-orange-500 hover:to-amber-600 hover:shadow-md hover:shadow-orange-500/20 dark:from-orange-500 dark:via-orange-400 dark:to-amber-500 dark:hover:from-orange-600 dark:hover:via-orange-500 dark:hover:to-amber-600"
+                  className="h-10 gap-2 rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 px-5 font-medium shadow-sm transition-all hover:shadow-md dark:to-amber-500"
                 >
                   <Download className="size-4" />
                   {expLoading ? "Exporting..." : "Export data"}
@@ -94,8 +94,8 @@ export default function Welcome() {
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div className="hidden items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 sm:flex">
-            <Sparkles className="size-3.5 text-orange-500" />
+          <div className="hidden items-center gap-1.5 text-xs text-muted-foreground sm:flex">
+            <Sparkles className="size-3.5 text-primary" />
             Your analytics workspace
           </div>
         </div>

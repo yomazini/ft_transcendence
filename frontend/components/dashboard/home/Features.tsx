@@ -1,74 +1,62 @@
-
 import { ReportDetails } from "@/app/types/report";
-import { AlertTriangle } from "lucide-react";
+import { ArrowDownRight, Flame, Lightbulb, Minus } from "lucide-react";
 
-export function FeaturesCard({ report } : { report : ReportDetails | null}) {
+const PRIORITY: Record<string, { chip: string; icon: typeof Flame; label: string }> = {
+	high: { chip: "bg-primary/10 text-primary border-primary/25", icon: Flame, label: "High priority" },
+	medium: { chip: "bg-warning/10 text-warning border-warning/25", icon: Minus, label: "Medium priority" },
+	low: { chip: "bg-surface-raised text-muted-foreground border-border", icon: ArrowDownRight, label: "Low priority" },
+};
+
+export function FeaturesCard({ report }: { report: ReportDetails | null }) {
+	const features = report?.blue_ocean?.features ?? [];
+	const weakest = report?.blue_ocean?.weakest_suggestion;
+
 	return (
-		<div className="w-full min-w-0 rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm transition-colors dark:border-white/10 dark:bg-zinc-900/60 sm:p-6">
-			<div className="mb-6 flex items-center justify-between">
-				<div>
-					<span className="text-base font-semibold tracking-tight text-zinc-900 dark:text-white">
-						Features
-					</span>
+		<div className="w-full min-w-0 rounded-2xl border border-border bg-card p-5 sm:p-6">
+			<h3 className="text-base font-semibold tracking-tight">What to build next</h3>
+			<p className="mt-1 text-sm text-muted-foreground">Ideas from the comments, best first</p>
 
-					<p className="mt-1.5 text-sm leading-5 text-zinc-600 dark:text-zinc-400">
-						Product improvement suggestions
-					</p>
-				</div>
-			</div>
-
-			<div className="divide-y divide-zinc-100 dark:divide-white/10">
-				{(report?.blue_ocean?.features ?? []).map((feature, index) => {
-
-					return (
-						<div key={feature.name} className="flex gap-4 py-5 first:pt-0 last:pb-0">
-							<div className="flex size-9 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-orange-50 text-sm font-semibold text-orange-600 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-400">
-								{index + 1}
-							</div>
-
-							<div className="min-w-0 flex-1 space-y-2">
-								<div className="flex flex-wrap items-start justify-between gap-2">
-									<h4 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-										{feature.name}
-									</h4>
-
-									<span
-										className={`rounded-full border border-orange-200 bg-orange-50 px-2.5 py-1 text-xs font-medium capitalize text-orange-700 dark:border-orange-500/20 dark:bg-orange-500/10 dark:text-orange-300`}
-									>
-										{feature.priority}
-									</span>
-								</div>
-
-								<p className="text-sm leading-relaxed text-zinc-600 dark:text-zinc-400">
-									{feature.justification}
-								</p>
-							</div>
-						</div>
-
-					);
-				})}
-				{report?.blue_ocean?.weakest_suggestion && (
-					<div className="mt-5 pt-4">
-						<div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 dark:border-amber-500/20 dark:bg-amber-500/5">
-							<div className="mb-2 flex items-center gap-2">
-								<span className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-									Weakest Suggestion
-								</span>
-							</div>
-
-							<p className="text-sm leading-relaxed text-zinc-700 dark:text-zinc-400">
-								{report.blue_ocean.weakest_suggestion}
-							</p>
-						</div>
-					</div>
-				)}
-			</div>
-
-			{!report?.blue_ocean?.features?.length && (
-				<p className="rounded-xl border border-dashed border-zinc-200 bg-zinc-50 py-8 text-center text-sm text-zinc-500 dark:border-white/10 dark:bg-zinc-800/40 dark:text-zinc-400">
-					No recommended features available.
+			{features.length === 0 ? (
+				<p className="mt-6 rounded-xl border border-dashed border-border bg-surface-raised py-8 text-center text-sm text-muted-foreground">
+					No feature ideas for this analysis.
 				</p>
+			) : (
+				<ol className="mt-5 flex flex-col gap-3">
+					{features.map((feature, index) => {
+						const p = PRIORITY[feature.priority?.toLowerCase()] ?? PRIORITY.low;
+						const top = index === 0;
+						return (
+							<li key={feature.name} className={`rounded-xl border p-4 ${top ? "border-primary/40 bg-primary/[0.04]" : "border-border"}`}>
+								<div className="flex items-start gap-3">
+									<span className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-mono text-sm font-semibold ${top ? "bg-primary text-primary-foreground" : "bg-surface-raised text-muted-foreground"}`}>
+										{index + 1}
+									</span>
+									<div className="min-w-0 flex-1">
+										<div className="flex flex-wrap items-center gap-2">
+											<h4 className="text-sm font-semibold">{feature.name}</h4>
+											<span className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${p.chip}`}>
+												<p.icon className="size-3" aria-hidden="true" />
+												{p.label}
+											</span>
+										</div>
+										<p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{feature.justification}</p>
+									</div>
+								</div>
+							</li>
+						);
+					})}
+				</ol>
+			)}
+
+			{weakest && (
+				<div className="mt-4 flex gap-3 rounded-xl border border-dashed border-border p-4">
+					<Lightbulb className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+					<div>
+						<p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Least convincing idea</p>
+						<p className="mt-1 text-sm leading-relaxed text-muted-foreground">{weakest}</p>
+					</div>
+				</div>
 			)}
 		</div>
-	)
+	);
 }

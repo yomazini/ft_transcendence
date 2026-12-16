@@ -2,9 +2,9 @@
 import Link from "next/link"
 import { LogoMark } from "@/components/brand/logo";
 import {
-	House,
 	CreditCard,
-	Settings,
+	LayoutDashboard,
+	Radar,
 	Users,
 	ChevronRight,
 	ChevronDown,
@@ -32,13 +32,20 @@ import { useParams, usePathname, useRouter, useSearchParams } from "next/navigat
 import { useJobsLive } from "@/hooks/useJobsLive";
 import { useState } from "react";
 
-/** Pages under /<user id>/…; the id is read from the current URL. */
 const dashboardItems = [
-	{ title: "New Job", page: "new_job", icon: House },
-	{ title: "Billing", page: "billing", icon: CreditCard, adminOnly: true },
+	{ title: "Overview", page: "dashboard", icon: LayoutDashboard },
+	{ title: "Analyses", page: "new_job", icon: Radar, badge: "running" as const },
 	{ title: "Members", page: "members", icon: Users },
-	{ title: "Setting", page: "setting", icon: Settings },
+	{ title: "Billing", page: "billing", icon: CreditCard, adminOnly: true },
 ]
+
+const DOT: Record<string, string> = {
+	done: "bg-positive",
+	failed: "bg-negative",
+	running: "bg-chart-2 animate-pulse",
+	scraping: "bg-primary animate-pulse",
+	queued: "bg-neutral",
+}
 
 
 export function AppSidebar() {
@@ -49,27 +56,28 @@ export function AppSidebar() {
 	const selectedJob = useSearchParams().get("job");
 	const { user } = useCurrentUser();
 	const visibleItems = dashboardItems.filter((item) => !item.adminOnly || user?.role === "Admin");
+	const runningCount = jobs.filter((j) => j.status === "running" || j.status === "scraping" || j.status === "queued").length;
 
 	return (
 		<Sidebar
 			variant="sidebar"
 			collapsible="icon"
-			className="border bg-white dark:bg-black"
+			className="border-r border-sidebar-border"
 		>
 			<SidebarHeader className="border-b">
 				<Link href="/">
 
 
-					<div className="flex h-14 items-center gap-3 ">
+					<div className="flex h-14 items-center gap-3 px-1">
 						<LogoMark className="size-8 shrink-0" />
 
-						<div className="flex flex-1 flex-col pl-5">
+						<div className="flex flex-1 flex-col pl-1 group-data-[collapsible=icon]:hidden">
 							<span className="text-sm font-semibold">
 								RedditLens
 							</span>
 
 							<span className="text-[11px] text-muted-foreground">
-								Dashboard
+								{user?.role ?? "Workspace"}
 							</span>
 						</div>
 					</div>
@@ -79,7 +87,7 @@ export function AppSidebar() {
 			<SidebarContent>
 				<SidebarGroup>
 					<SidebarGroupLabel>
-						DASHBOARD
+						Workspace
 					</SidebarGroupLabel>
 
 					<SidebarGroupContent>
@@ -91,13 +99,15 @@ export function AppSidebar() {
 										tooltip={item.title}
 										isActive={pathname === href}
 										render={<Link href={href} />}
-										className=" rounded-xl transition-colors duration-200
-											hover:bg-orange-500
-											data-[active=true]:bg-orange-500
-											data-[active=true]:hover:bg-orange-600 "
+										className="rounded-lg text-sidebar-foreground/80 transition-colors hover:bg-sidebar-accent hover:text-sidebar-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:font-medium data-[active=true]:text-sidebar-foreground [&[data-active=true]>svg]:text-primary"
 									>
 										<item.icon />
-										<span className="font-medium">{item.title}</span>
+										<span>{item.title}</span>
+										{item.badge === "running" && runningCount > 0 && (
+											<span className="ml-auto rounded-full bg-primary/15 px-1.5 font-mono text-[10px] font-medium text-primary group-data-[collapsible=icon]:hidden">
+												{runningCount}
+											</span>
+										)}
 									</SidebarMenuButton>
 								);
 							})}
@@ -108,7 +118,7 @@ export function AppSidebar() {
 					<Collapsible open={isOpen} onOpenChange={setOpen}>
 						<CollapsibleTrigger className="w-full">
 								<SidebarMenuButton className="text-sm w-full">
-									Jobs
+									Recent jobs
 									{isOpen ?
 										<ChevronDown
 											className="ml-auto transition-transform duration-200"
@@ -125,14 +135,14 @@ export function AppSidebar() {
 								<SidebarMenu className="gap-1.5 px-2">
 									{loading ? (
 										<div className="flex items-center justify-center">
-											<h1>Loading reports...</h1>
+											<p className="px-2 text-xs text-muted-foreground">Loading…</p>
 										</div>
 									) : error ? (
 										<div>
-											<h1>Failed to load reports {error.message}</h1>
+											<p className="px-2 text-xs text-negative">Could not load analyses</p>
 										</div>
 									) : (
-										jobs.map((report) => (
+										jobs.slice(0, 8).map((report) => (
 											<SidebarMenuItem
 												key={report.id}
 												className="group relative"
@@ -143,9 +153,8 @@ export function AppSidebar() {
 													isActive={selectedJob === report.id}
 													render={<Link href={`/${userId}/dashboard?job=${report.id}`} />}
 												>
-													<span className="report-dot" />
+													<span className={`size-1.5 shrink-0 rounded-full ${DOT[report.status] ?? "bg-neutral"}`} aria-hidden="true" />
 													<span className="truncate">{report.name}</span>
-													<span className="ml-auto text-[10px] text-muted-foreground">{report.status}</span>
 												</SidebarMenuButton>
 											</SidebarMenuItem>
 										))
