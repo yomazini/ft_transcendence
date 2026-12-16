@@ -24,9 +24,10 @@ class Settings(BaseSettings):
 
     openrouter_api_key: str = ""
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
-    openrouter_model: str = "deepseek/deepseek-v4.1-flash"
+    openrouter_model: str = "anthropic/claude-sonnet-5.5"
     openrouter_fallback_models: str = "google/gemma-4-26b-a4b-it"
-    openrouter_timeout: float = 45.0
+    openrouter_reasoning_effort: str = "low"
+    openrouter_timeout: float = 90.0
 
 
 # One shared instnce

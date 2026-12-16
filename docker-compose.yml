@@ -138,7 +138,7 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: "6379"
       EVENTS_CHANNEL: job-events
-      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-nvidia/nemotron-3-super-120b-a12b:free}
+      OPENROUTER_MODEL: ${OPENROUTER_MODEL:-anthropic/claude-sonnet-5.5}
       OPENROUTER_FALLBACK_MODELS: ${OPENROUTER_FALLBACK_MODELS:-google/gemma-4-26b-a4b-it}
       VAULT_ADDR: ${VAULT_ADDR:-http://vault:8200}
     depends_on:

@@ -247,7 +247,7 @@ async def synthesize_full_report(
 
     prompt = build_synthesis_prompt(job, scored_comments)
     try:
-        llm_result = await call_openrouter_json(prompt, max_tokens=3072, temperature=0.3)
+        llm_result = await call_openrouter_json(prompt, max_tokens=8000, temperature=0.3)
     except LLMError:
         if not allow_fallback:
             raise

@@ -89,6 +89,8 @@ async def _post_completion(
     }
     if json_mode:
         body["response_format"] = {"type": "json_object"}
+    if settings.openrouter_reasoning_effort and model.startswith("anthropic/"):
+        body["reasoning"] = {"effort": settings.openrouter_reasoning_effort}
 
     response = await client.post(url, headers=headers, json=body)
     response.raise_for_status()
@@ -96,6 +98,8 @@ async def _post_completion(
     choices = data.get("choices") or []
     if not choices:
         raise EmptyCompletionError("Empty choices from OpenRouter")
+    if json_mode and choices[0].get("finish_reason") == "length":
+        raise EmptyCompletionError(f"{model} stopped at max_tokens before the JSON was complete")
     message = choices[0].get("message", {})
     content = (
         message.get("content")
