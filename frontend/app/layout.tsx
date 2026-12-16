@@ -12,6 +12,7 @@ const instrumentSerif = Instrument_Serif({ subsets: ["latin"], weight: "400", va
 export const metadata: Metadata = {
   title: "RedditLens",
   description: "Turn Reddit chaos into product intelligence",
+  other: { "darkreader-lock": "true" },
 };
 
 export default function RootLayout({

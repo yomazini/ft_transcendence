@@ -4,7 +4,7 @@ import { io } from "socket.io-client";
 
 import { JobItem, JobStatus, listJobs } from "@/lib/api/jobs";
 import { getToken } from "@/lib/auth";
-import { notifyUser } from "@/lib/new-job-utilities"; 
+import { toast } from "@/lib/notify";
 
 type JobEvent = {
 	job_id: string
@@ -46,8 +46,8 @@ export function useJobsLive()
 					return {...job, status: event.status}
 				})
 				if (["done", "failed"].includes(event.status)) client.invalidateQueries({queryKey:["report", event.job_id]})
-				if (event.status === "done") notifyUser(`${jobname.length>10 ? jobname.slice(0, 7) + "..." : jobname} is done`, true);
-				else if (event.status === "failed") notifyUser(`${jobname.length>10 ? jobname.slice(0, 7) + "..." : jobname} failed reason (${event.error})`, false);
+				if (event.status === "done") toast.success("Analysis finished", { description: `${jobname} is ready to read.` });
+				else if (event.status === "failed") toast.error("Analysis failed", { description: `${jobname}: ${event.error ?? "unknown reason"}` });
 				return newjobs
 			})
 		});

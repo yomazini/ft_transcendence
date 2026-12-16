@@ -11,8 +11,8 @@ type ProgressProps = React.ComponentProps<typeof ProgressPrimitive.Root> & {
 function Progress({
   className,
   children,
-  trackColor = "bg-slate-700",
-  indicatorColor = "bg-slate-700",
+  trackColor = "bg-surface-raised",
+  indicatorColor = "bg-primary",
   value,
   ...props
 }: ProgressProps) {

@@ -1,6 +1,6 @@
 import { authHeaders } from "@/lib/auth";
 import { ReportDetails } from "@/app/types/report";
-import { toast } from "sonner";
+import { toast } from "@/lib/notify";
 
 export async function getReportById(id: string): Promise<ReportDetails> {
 	const response = await fetch(`/api/reporting/${id}`, {
@@ -15,8 +15,5 @@ export async function getReportById(id: string): Promise<ReportDetails> {
 		throw new Error("Failed to get report");
 	}
 
-	toast.success("Report loaded successfully", {
-		duration: 3000,
-	});
 	return (await response.json());
 }

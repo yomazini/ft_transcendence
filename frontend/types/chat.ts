@@ -14,6 +14,8 @@ export interface ChatMessage {
   content: string;
   citations?: Citation[];
   timestamp: string;
+  failed?: boolean;
+  question?: string;
 }
 
 export interface RagQueryRequest {

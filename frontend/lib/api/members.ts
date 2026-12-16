@@ -47,3 +47,15 @@ export const updateOrg = (orgId: string, body: { name?: string; description?: st
 
 export const deleteOrg = (orgId: string) =>
 	send<void>(`/api/orgs/${orgId}`, { method: "DELETE" });
+
+export interface ActivityEntry {
+	id: string;
+	user_id: string | null;
+	email: string;
+	action: string;
+	detail: string | null;
+	created_at: string;
+}
+
+export const getActivity = (orgId: string, limit = 50) =>
+	send<{ organization: string; activity: ActivityEntry[] }>(`/api/orgs/${orgId}/activity?limit=${limit}`);

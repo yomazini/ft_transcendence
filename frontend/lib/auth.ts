@@ -234,6 +234,22 @@ export async function changeEmail(new_email: string, password: string): Promise<
 	return data;
 }
 
+export interface SecurityEvent {
+	id: string;
+	action: string;
+	detail: string | null;
+	created_at: string;
+}
+
+export async function getMyActivity(limit = 20): Promise<SecurityEvent[]> {
+	const response = await fetch(`/api/auth/activity?limit=${limit}`, { headers: authHeaders() });
+	const data = await response.json().catch(() => null);
+	if (!response.ok) {
+		throw new Error(data?.message ?? "Could not load your security activity");
+	}
+	return data as SecurityEvent[];
+}
+
 export async function exportMyData(): Promise<void> {
 	const response = await fetch("/api/auth/gdpr/export", {
 		method: "POST",

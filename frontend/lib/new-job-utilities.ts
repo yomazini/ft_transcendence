@@ -1,5 +1,5 @@
 import { JobMode } from "@/lib/api/createJob"
-import { toast } from "sonner"
+import { toast } from "@/lib/notify"
 
 const DOMAINS=["www.reddit.com", "reddit.com"]
 const SEARCHMODE=["top", "new", "rising", "best", "hot"]

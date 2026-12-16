@@ -5,13 +5,15 @@ export const PLANS = [
     id: "Free",
     name: "Free",
     price: 0,
-    maxUsers: 1,
+    maxUsers: 3,
     maxJobs: 5,
-    description: "For individuals getting started.",
+    description: "Try it on your own project.",
     features: [
-      "1 organization member",
-      "Basic workspace access",
-      "Community support",
+      "Up to 3 members",
+      "5 analyses",
+      "SWOT and Blue Ocean reports",
+      "Ask the AI about your reports",
+
     ]
   },
   {
@@ -20,12 +22,13 @@ export const PLANS = [
     price: 29,
     maxUsers: 5,
     maxJobs: 10,
-    description: "For growing teams.",
+    description: "For a small team that ships often.",
     features: [
-      "Up to 5 organization members",
-      "Team collaboration",
-      "Advanced insights",
-      "Priority support",
+      "Up to 5 members",
+      "10 analyses",
+      "Roles: Admin, Analyst, Viewer",
+      "CSV and Excel export",
+
     ]
   },
   {
@@ -34,12 +37,14 @@ export const PLANS = [
     price: 59,
     maxUsers: 20,
     maxJobs: 20,
-    description: "For larger organizations.",
+    description: "For a bigger team that tracks many markets.",
     features: [
-      "Up to 20 organization members",
-      "Team collaboration",
-      "Advanced insights",
-      "Priority support",
+      "Up to 20 members",
+      "20 analyses",
+      "Roles: Admin, Analyst, Viewer",
+      "CSV and Excel export",
+      "API key for your own tools",
+
     ]
   },
 ]

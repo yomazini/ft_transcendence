@@ -12,6 +12,7 @@
   --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
   --color-positive: var(--positive);
+  --color-warning: var(--warning);
   --color-neutral: var(--neutral);
   --color-negative: var(--negative);
   --color-surface: var(--surface);
@@ -64,8 +65,8 @@
   --card-foreground: #18181B;
   --popover: #FFFFFF;
   --popover-foreground: #18181B;
-  --primary: #EA6A2E;
-  --primary-foreground: #0B0B0F;
+  --primary: #C2410C;
+  --primary-foreground: #FFFFFF;
   --secondary: #F4F4F5;
   --secondary-foreground: #18181B;
   --muted: #F4F4F5;
@@ -75,24 +76,25 @@
   --destructive: #D93036;
   --border: #E4E4E7;
   --input: #E4E4E7;
-  --ring: #EA6A2E;
-  --positive: #1F9D61;
+  --ring: #C2410C;
+  --positive: #15803D;
+  --warning: #B45309;
   --neutral: #8B8B96;
   --negative: #D93036;
-  --chart-1: #EA6A2E;
-  --chart-2: #3B82F6;
-  --chart-3: #1F9D61;
-  --chart-4: #A855F7;
+  --chart-1: #C2410C;
+  --chart-2: #2563EB;
+  --chart-3: #15803D;
+  --chart-4: #9333EA;
   --chart-5: #8B8B96;
   --radius: 0.625rem;
   --sidebar: #F4F4F5;
   --sidebar-foreground: #18181B;
-  --sidebar-primary: #EA6A2E;
-  --sidebar-primary-foreground: #0B0B0F;
+  --sidebar-primary: #C2410C;
+  --sidebar-primary-foreground: #FFFFFF;
   --sidebar-accent: #E9E9EC;
   --sidebar-accent-foreground: #18181B;
   --sidebar-border: #E4E4E7;
-  --sidebar-ring: #EA6A2E;
+  --sidebar-ring: #C2410C;
 }
 
 .dark {
@@ -117,6 +119,7 @@
   --input: #2E2E35;
   --ring: #FF7A3D;
   --positive: #3DD68C;
+  --warning: #F5A524;
   --neutral: #63636E;
   --negative: #E5484D;
   --chart-1: #FF7A3D;
@@ -150,7 +153,7 @@
 
 @layer components {
   .stat-card-icon-box {
-    @apply flex h-9 w-9 items-center justify-center rounded-lg border border-gray-200 bg-gray-50;
+    @apply flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-surface-raised;
   }
 
   .stat-list-item {
@@ -158,7 +161,7 @@
   }
 
   .stat-list-dot {
-    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-gray-400 transition-all duration-200 group-hover:scale-100 group-hover:bg-gray-100;
+    @apply h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground transition-all duration-200 group-hover:scale-100 group-hover:bg-foreground;
   }
 
   .page-d {
@@ -313,11 +316,11 @@
   }
 
   .chat-sentiment-positive {
-    @apply border-emerald-200 bg-emerald-50 text-emerald-700;
+    @apply border-positive/30 bg-positive/10 text-positive;
   }
 
   .chat-sentiment-negative {
-    @apply border-rose-200 bg-rose-50 text-rose-700;
+    @apply border-negative/30 bg-negative/10 text-negative;
   }
 
   .chat-sentiment-neutral {
@@ -349,7 +352,7 @@
   }
 
   .chat-header-badge {
-    @apply flex items-center gap-1 rounded-full border border-emerald-100 bg-emerald-50 px-1.5 py-0.5 text-[10px] font-medium text-emerald-600;
+    @apply flex items-center gap-1 rounded-full border border-positive/30 bg-positive/10 px-1.5 py-0.5 text-[10px] font-medium text-positive;
   }
 
   .chat-header-job {
@@ -369,11 +372,11 @@
   }
 
   .chat-launcher-open {
-    @apply h-12 w-12 bg-slate-800 text-white hover:bg-slate-900;
+    @apply h-12 w-12 bg-foreground text-background hover:bg-foreground/90;
   }
 
   .chat-launcher-closed {
-    @apply h-14 w-14 bg-gradient-to-tr from-blue-700 to-cyan-500 text-white shadow-blue-500/30 hover:scale-105 active:scale-95;
+    @apply h-14 w-14 bg-primary text-primary-foreground shadow-primary/30 hover:scale-105 active:scale-95;
   }
 
   .chat-launcher-x {
@@ -389,19 +392,19 @@
   }
 
   .chat-ping-ring {
-    @apply absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan-400 opacity-75;
+    @apply absolute inline-flex h-full w-full animate-ping rounded-full bg-positive opacity-75;
   }
 
   .chat-ping-dot {
-    @apply relative inline-flex h-3 w-3 rounded-full border-2 border-white bg-cyan-500;
+    @apply relative inline-flex h-3 w-3 rounded-full border-2 border-background bg-positive;
   }
 
   .chat-backdrop {
-    @apply fixed inset-0 z-40 bg-slate-900/20 backdrop-blur-[2px] transition-opacity duration-300;
+    @apply fixed inset-0 z-40 bg-black/30 backdrop-blur-[2px] transition-opacity duration-300;
   }
 
   .chat-drawer {
-    @apply fixed top-0 right-0 z-50 flex h-full w-full flex-col border-l border-gray-200 bg-white shadow-2xl transition-transform duration-300 ease-in-out sm:w-[420px];
+    @apply fixed top-0 right-0 z-50 flex h-full w-full flex-col border-l border-border bg-background shadow-2xl transition-transform duration-300 ease-in-out sm:w-[420px];
   }
 
   .chat-drawer-open {
@@ -423,4 +426,9 @@
     transform: translateY(-2px);
     opacity: 1;
   }
+}
+
+@keyframes nudge {
+  0%, 60%, 100% { transform: translateX(0); }
+  30% { transform: translateX(4px); }
 }
