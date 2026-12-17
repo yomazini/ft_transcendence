@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -20,6 +20,14 @@ import { login, saveToken, homePath, isValidEmail, MAX_EMAIL_LENGTH, MAX_PASSWOR
 
 import { RedirectIfLoggedIn } from "@/components/auth/redirect-if-logged-in";
 
+const OAUTH_ERRORS: Record<string, string> = {
+	"42": "Sign-in with 42 was cancelled or failed. Try again.",
+	google: "Sign-in with Google was cancelled or failed. Try again.",
+	google_disabled: "Google sign-in is not set up yet. Use your email or 42.",
+	google_unverified: "Your Google email is not verified. Verify it with Google, or sign in with your email.",
+	google_mismatch: "This email is already linked to a different Google account.",
+};
+
 export default function LoginPage() {
 	const router = useRouter();
 
@@ -28,6 +36,11 @@ export default function LoginPage() {
 	const [remember, setRemember] = useState<boolean>(false);
 	const [error, setError] = useState<string>("");
 	const [loading, setLoading] = useState<boolean>(false);
+
+	useEffect(() => {
+		const code = new URLSearchParams(window.location.search).get("error");
+		if (code && OAUTH_ERRORS[code]) setError(OAUTH_ERRORS[code]);
+	}, []);
 
 	async function handleSubmit(e: FormEvent<HTMLFormElement>) {
 		e.preventDefault();

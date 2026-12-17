@@ -13,6 +13,7 @@ type Tone = "positive" | "negative" | "neutral" | "primary";
 export const ACTIONS: Record<string, { label: string; icon: LucideIcon; tone: Tone; group: "auth" | "team" | "security" }> = {
 	login: { label: "Signed in", icon: LogIn, tone: "positive", group: "auth" },
 	login_42: { label: "Signed in with 42", icon: LogIn, tone: "positive", group: "auth" },
+	login_google: { label: "Signed in with Google", icon: LogIn, tone: "positive", group: "auth" },
 	login_2fa: { label: "Signed in with 2FA", icon: LogIn, tone: "positive", group: "auth" },
 	login_recovery_code: { label: "Signed in with a recovery code", icon: KeyRound, tone: "primary", group: "auth" },
 	login_failed: { label: "Failed sign-in", icon: ShieldAlert, tone: "negative", group: "auth" },

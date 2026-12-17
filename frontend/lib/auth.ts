@@ -21,6 +21,7 @@ export const MAX_PASSWORD_LENGTH = 128;
 export const MAX_EMAIL_LENGTH = 254;
 export const MAX_ORG_NAME_LENGTH = 50;
 export const FORTY_TWO_LOGIN_URL = "/api/auth/42";
+export const GOOGLE_LOGIN_URL = "/api/auth/google";
 
 
 const TOKEN_KEY = "access_token";
@@ -71,6 +72,20 @@ export function completeFortyTwoSignup(
 		signup_token,
 		org_name,
 		org_description: org_description,
+		password,
+	});
+}
+
+export function completeGoogleSignup(
+	signup_token: string,
+	org_name: string,
+	org_description: string,
+	password: string,
+): Promise<AuthResponse> {
+	return post<AuthResponse>('/api/auth/google/complete', {
+		signup_token,
+		org_name,
+		org_description,
 		password,
 	});
 }
