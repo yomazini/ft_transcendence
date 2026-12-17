@@ -36,6 +36,8 @@ export async function loadVaultSecrets() {
 
 	process.env.FORTYTWO_CLIENT_ID = auth.forty_two_client_id;
 	process.env.FORTYTWO_CLIENT_SECRET = auth.forty_two_client_secret;
+	process.env.GOOGLE_CLIENT_ID = auth.google_client_id ?? '';
+	process.env.GOOGLE_CLIENT_SECRET = auth.google_client_secret ?? '';
 	process.env.MAIL_USER = auth.mail_user;
 	process.env.MAIL_PASS = auth.mail_pass;
 

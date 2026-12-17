@@ -201,6 +201,16 @@
 					"env": "FORTYTWO_CLIENT_SECRET"
 				},
 				{
+					"name": "google_client_id",
+					"env": "GOOGLE_CLIENT_ID",
+					"default": ""
+				},
+				{
+					"name": "google_client_secret",
+					"env": "GOOGLE_CLIENT_SECRET",
+					"default": ""
+				},
+				{
 					"name": "mail_user",
 					"env": "MAIL_USER"
 				},

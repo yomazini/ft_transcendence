@@ -95,6 +95,7 @@ services:
       NODE_ENV: ${NODE_ENV-production}
       FRONTEND_URL: ${FRONTEND_URL:-https://localhost:8080}
       FORTYTWO_CALLBACK_URL: ${FORTYTWO_CALLBACK_URL}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-https://localhost:8080/api/auth/google/callback}
     depends_on:
       postgres: { condition: service_healthy }
       vault: { condition: service_healthy }
