@@ -16,6 +16,7 @@ import {
 	ChangeEmailDto,
 	ChangePasswordDto,
 	Complete42Dto,
+	CompleteGoogleDto,
 	DeleteAccountDto,
 	ForgotPasswordDto,
 	LoginDto,
@@ -25,6 +26,7 @@ import {
 import { AuthService } from './auth.service';
 import { JwtGuard } from './guard/jwt.guard';
 import { FortyTwoGuard } from './guard/42.guard';
+import { GoogleGuard } from './guard/google.guard';
 import { TokenDenylist } from './token-denylist.service';
 import { ExtractJwt } from 'passport-jwt';
 import { MetricsService } from 'src/metrics/metrics.service';
@@ -108,6 +110,44 @@ export class AuthController {
 	@Post('42/complete')
 	complete42Auth(@Body() dto: Complete42Dto) {
 		return this.authService.complete42Login(dto);
+	}
+
+	@Get('google')
+	@UseGuards(GoogleGuard)
+	@ApiResponse({ status: 302, description: 'Redirect (to Google / to frontend)' })
+	googleAuth() {}
+
+	@Get('google/callback')
+	@UseGuards(GoogleGuard)
+	@ApiResponse({ status: 302, description: 'Redirect (to Google / to frontend)' })
+	async googleAuthCallback(@Req() req, @Res() res) {
+		const result = await this.authService.googleLogin(req.user);
+		if ('error' in result) {
+			return res.redirect(`${process.env.FRONTEND_URL}/login?error=${result.error}`);
+		}
+		if ('signup_token' in result) {
+			return res.redirect(
+				`${process.env.FRONTEND_URL}/auth/google/complete#signup_token=${result.signup_token}`,
+			);
+		}
+		if ('two_factor_token' in result) {
+			return res.redirect(
+				`${process.env.FRONTEND_URL}/login/2fa#two_factor_token=${result.two_factor_token}`,
+			);
+		}
+		return res.redirect(
+			`${process.env.FRONTEND_URL}/auth/google/done#token=${result.access_token}`,
+		);
+	}
+
+	@ApiResponse({
+		status: 201,
+		description: 'Account created, returns access_token',
+	})
+	@ApiResponse({ status: 401, description: 'Invalid or expired signup_token' })
+	@Post('google/complete')
+	completeGoogleAuth(@Body() dto: CompleteGoogleDto) {
+		return this.authService.completeGoogleLogin(dto);
 	}
 
 	@ApiResponse({ status: 201, description: 'Invite accepted' })

@@ -2,7 +2,7 @@ import { ActivityService } from 'src/activity/activity.service';
 import { BadRequestException, ConflictException, Injectable,UnauthorizedException } from '@nestjs/common';
 import { PrismaService } from 'src/prisma/prisma.service';
 import * as argon from 'argon2';
-import { AcceptInviteDto, ChangeEmailDto, ChangePasswordDto, Complete42Dto, DeleteAccountDto, ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto } from './dto';
+import { AcceptInviteDto, ChangeEmailDto, ChangePasswordDto, Complete42Dto, CompleteGoogleDto, DeleteAccountDto, ForgotPasswordDto, LoginDto, RegisterDto, ResetPasswordDto } from './dto';
 import { JwtService } from '@nestjs/jwt';
 import { MailService } from 'src/mail/mail.service';
 import { MetricsService } from 'src/metrics/metrics.service';
@@ -154,11 +154,58 @@ export class AuthService {
 				iat_ms: Date.now(),
 				email,
 				username: profile.username,
+				provider: '42',
 				purpose: 'complete-signup',}
 				, { expiresIn: '10m' }
 			)
 			return { signup_token };
 		}
+		return this.oauthSession(user, '42');
+	}
+
+	async googleLogin(profile: any) {
+		const google_id = String(profile.id ?? '');
+		const entry = profile.emails?.[0];
+		const verified = entry?.verified === true || entry?.verified === 'true' || profile._json?.email_verified === true;
+		if (!google_id || !entry?.value || !verified) {
+			this.metrics.logins.inc({ method: 'google', result: 'failure' });
+			return { error: 'google_unverified' as const };
+		}
+		const email = String(entry.value).trim().toLowerCase();
+		let user = await this.prisma.user.findUnique({
+			where: { google_id },
+			include: { user_roles_organization: true },
+		});
+		if (!user) {
+			user = await this.prisma.user.findUnique({
+				where: { email },
+				include: { user_roles_organization: true },
+			});
+			if (user && user.google_id && user.google_id !== google_id) {
+				this.metrics.logins.inc({ method: 'google', result: 'failure' });
+				return { error: 'google_mismatch' as const };
+			}
+			if (user && !user.google_id) {
+				await this.prisma.user.update({ where: { id: user.id }, data: { google_id } });
+			}
+		}
+		if (!user) {
+			const signup_token = await this.jwt.signAsync({
+				iat_ms: Date.now(),
+				email,
+				google_id,
+				provider: 'google',
+				purpose: 'complete-signup',
+			}, { expiresIn: '10m' });
+			return { signup_token };
+		}
+		return this.oauthSession(user, 'google');
+	}
+
+	private async oauthSession(
+		user: { id: string; email: string; created_at: Date; is_2fa_enabled: boolean; user_roles_organization: { org_id: string; role: any }[] },
+		provider: '42' | 'google',
+	) {
 		if (user.is_2fa_enabled) {
 			const two_factor_token = await this.jwt.signAsync({
 				iat_ms: Date.now(),
@@ -175,8 +222,14 @@ export class AuthService {
 			role: role.role,
 		});
 
-		this.metrics.logins.inc({ method: '42', result: 'success' });
-		await this.activity.record({ orgId: role.org_id, userId: user.id, email: user.email, action: 'login_42', detail: '42 intra' });
+		this.metrics.logins.inc({ method: provider, result: 'success' });
+		await this.activity.record({
+			orgId: role.org_id,
+			userId: user.id,
+			email: user.email,
+			action: provider === 'google' ? 'login_google' : 'login_42',
+			detail: provider === 'google' ? 'Google' : '42 intra',
+		});
 
 		return {
 			access_token,
@@ -191,7 +244,15 @@ export class AuthService {
 		};
 	}
 
+	async completeGoogleLogin(dto: CompleteGoogleDto) {
+		return this.completeOAuthSignup(dto, 'google');
+	}
+
 	async complete42Login(dto: Complete42Dto) {
+		return this.completeOAuthSignup(dto, '42');
+	}
+
+	private async completeOAuthSignup(dto: Complete42Dto, provider: '42' | 'google') {
 		let payload: any;
 		try {
 			payload = await this.jwt.verifyAsync(dto.signup_token);
@@ -199,7 +260,7 @@ export class AuthService {
 		} catch (error) {
 			throw new UnauthorizedException('Invalid or expired signup token');
 		}
-		if (payload.purpose !== 'complete-signup') {
+		if (payload.purpose !== 'complete-signup' || (payload.provider ?? '42') !== provider) {
 			throw new UnauthorizedException('Invalid signup token');
 		}
 		if (!(await this.denylist.claimOnce(dto.signup_token, payload.exp))) {
@@ -221,6 +282,7 @@ export class AuthService {
 					data: {
 						email: payload.email,
 						password: hash,
+						google_id: provider === 'google' ? payload.google_id : undefined,
 					},
 				})
 
@@ -235,7 +297,7 @@ export class AuthService {
 				return { org, user, role };
 			});
 
-			this.metrics.signups.inc({ source: '42' });
+			this.metrics.signups.inc({ source: provider });
 
 			const access_token = await this.jwt.signAsync({
 				iat_ms: Date.now(),

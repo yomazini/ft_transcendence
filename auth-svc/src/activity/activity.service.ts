@@ -5,6 +5,7 @@ export type ActivityAction =
 	| 'login'
 	| 'login_failed'
 	| 'login_42'
+	| 'login_google'
 	| 'login_2fa'
 	| 'login_recovery_code'
 	| 'signup'

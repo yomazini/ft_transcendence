@@ -5,6 +5,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { PrismaModule } from '../prisma/prisma.module';
 import { JwtStrategy } from './strategy/jwt.strategy';
 import { FortyTwoStrategy } from './strategy/42.strategy';
+import { GoogleStrategy } from './strategy/google.strategy';
 import { MailModule } from '../mail/mail.module';
 import { DenylistModule } from './denylist.module';
 import { MetricsModule } from '../metrics/metrics.module';
@@ -14,7 +15,7 @@ import { TwoFactorService } from './two-factor/two-factor.service';
 
 @Module({
   controllers: [AuthController, TwoFactorController],
-  providers: [AuthService, JwtStrategy, FortyTwoStrategy, TwoFactorService],
+  providers: [AuthService, JwtStrategy, FortyTwoStrategy, GoogleStrategy, TwoFactorService],
   imports: [
     PrismaModule,
     DenylistModule,
