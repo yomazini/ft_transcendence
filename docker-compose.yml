@@ -114,6 +114,7 @@ services:
       MAX_WORKER: ${MAX_WORKER:-5}
       POST_LIMIT: ${POST_LIMIT:-10}
       COMMENTS_LIMIT: ${COMMENTS_LIMIT:-0}
+      BROWSER: ${BROWSER:-safari}
     volumes:
       - ./vault/creds/scraper-svc:/creds
     depends_on:

@@ -10,6 +10,7 @@ REDIS_URL = f"redis://{os.getenv('REDIS_HOST', 'redis')}:{os.getenv('REDIS_PORT'
 MAX_WORKER=os.getenv("MAX_WORKER", "5")
 LIMIT=os.getenv("POST_LIMIT", "10")
 COMMENTS_LIMIT=os.getenv('COMMENTS_LIMIT', "0")
+BROWSER=os.getenv('BROWSER', 'safari')
 
 
 scraper_jobs_total = Counter(

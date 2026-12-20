@@ -68,14 +68,14 @@ class SessionBucket:
 		expired = self._expires -  monotonic()
 		if expired < 60 and not self._authenticate():
 			raise BadJobError("can't re-authenticate")
-		response = requests.get(path, params=query, headers={**HEADERS, "Authorization": f"Bearer {self._api_token}"}, impersonate="chrome")
+		response = requests.get(path, params=query, headers={**HEADERS, "Authorization": f"Bearer {self._api_token}"}, impersonate=g.BROWSER)
 		headers = response.headers
 		self._extract_limits(headers)
 			
 		return response
 
 	def send_request_session(self, path: str, query: dict) -> Response:
-		response = requests.get(path, params=query, headers=HEADERS, cookies={'reddit_session': self._session}, impersonate="chrome")
+		response = requests.get(path, params=query, headers=HEADERS, cookies={'reddit_session': self._session}, impersonate=g.BROWSER)
 		headers = response.headers
 		self._extract_limits(headers)
 		return response
