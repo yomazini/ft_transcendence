@@ -1,10 +1,17 @@
 _This project has been created as part of the 42 curriculum by ymazini, eel-garo, osouadi, ebabkran, hkhairi._
 
-# InsightFlow: social intelligence for small teams
+# RedditLens: social intelligence for small teams
+
+> Your customers already explain your market on Reddit. RedditLens reads a whole community in about 30 seconds, scores every comment, writes a SWOT where each point links to the real comment, and answers your questions with sources.
+
+**Repository:** <https://github.com/yomazini/ft_transcendence> · **API docs:** `https://localhost:8080/api/docs` after `make up`
+
+[![Stack](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nestjs,python,fastapi,postgres,redis,nginx,docker,prometheus,grafana,githubactions)](#technical-stack)
+
 
 ## Description
 
-**InsightFlow** changes public Reddit discussions into market insight. A founder types a subreddit, a keyword, a post or a user. The platform collects the comment threads and gives a sentiment score to each comment. It keeps the comments as vectors and sends the most relevant comments to an LLM. The LLM writes a **SWOT analysis** and a **Blue Ocean** strategy canvas. The founder can then **ask questions** about the data (RAG). The answers cite the original comments.
+**RedditLens** (first named InsightFlow) changes public Reddit discussions into market insight. A founder types a subreddit, a keyword, a post or a user. The platform collects the comment threads and gives a sentiment score to each comment. It keeps the comments as vectors and sends the most relevant comments to an LLM. The LLM writes a **SWOT analysis** and a **Blue Ocean** strategy canvas. The founder can then **ask questions** about the data (RAG). The answers cite the original comments.
 
 **Goal:** give solo founders and small teams fast customer research ("what do customers really say?") at a low cost.
 
