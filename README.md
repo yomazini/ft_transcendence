@@ -150,6 +150,8 @@ Organization 1 ──< role_and_organization 1 ── 1 User      (role: Admin |
 Organization 1 ──  0..1 ApiKey ── 1 User                 (one API key per organization)
 Organization 1 ──  0..1 Subscription                    (plan: Free | Premium | Extra, Stripe subscription)
 Organization 1 ──< Job
+Organization 1 ──< ActivityLog                           (who did what: logins, 2FA, password, team changes)
+User         1 ──< RecoveryCode                          (2FA recovery codes, hashed, single use)
 Job          1 ──< SubJob                                (pages of one scraping run)
 Job          1 ──< Comments ──< Comments (replies)       (text, upvotes, sentiment_score, embedding vector(384))
 Job          1 ──< Report                                (swot JSON, blue_ocean JSON, sentiment_score)
@@ -159,17 +161,19 @@ Backups                                                  (backup files and their
 | Table                   | Key fields (type)                                                                                                                                                                                  |
 | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `Organization`          | `id` (uuid), `name` (text), `description` (varchar 200), `stripeCustomerId?` (unique), `created_at`                                                                                                                              |
-| `User`                  | `id` (uuid), `email` (unique), `password` (argon2 hash), `two_factor_secret?`, `is_2fa_enabled`, `created_at`                                                                                      |
+| `User`                  | `id` (uuid), `email` (unique), `password` (argon2 hash), `two_factor_secret?`, `is_2fa_enabled`, `google_id?` (unique), `created_at`                                                                                      |
 | `role_and_organization` | `id`, `user_id` (**unique**: a user is in one organization), `org_id`, `role` (enum)                                                                                                               |
 | `ApiKey`                | `id`, `org_id` (unique), `user_id` (unique), `key_hash` (unique), `prefix`, `label?`, `active`, `created_at`, `last_used_at?`, `revoked_at?`                                                       |
 | `Subscription`          | `id`, `organizationId` (unique), `plan` (enum Free / Premium / Extra), `status`, `stripePriceId`, `stripeSubscriptionId` (unique), `startDate`, `endDate`, `createdAt`, `updatedAt` |
 | `Job`                   | `id`, `org_id`, `name`, `target`, `mode` (Keyword / Subreddit / Post / User), `status` (Queued / Scraping / Running / Done / Failed), `customer_persona?` (JSON), `created_at` |
 | `SubJob`                | `id`, `job_id`, `next_id?` (unique), `url`, `data?` (JSON), `created_at`                                                                                                                           |
-| `Comments`              | `id`, `job_id`, `reddit_id`, `hash` (varchar 64), `text`, `author?`, `upvotes` (int), `sentiment_score?` (float), `parent_id?`, `embedding?` (pgvector), `created_at`, `updated_at`                |
+| `Comments`              | `id`, `job_id`, `reddit_id`, `hash` (varchar 64), `text`, `author?`, `permalink?` (Reddit link), `upvotes` (int), `sentiment_score?` (float), `parent_id?`, `embedding?` (pgvector), `created_at`, `updated_at`                |
 | `Report`                | `id`, `job_id`, `swot` (JSON), `blue_ocean` (JSON), `sentiment_score?` (float), `conclusion?`, `created_at`                                                                                        |
 | `Backups`               | `id`, `fileName`, `filePath`, `s3Key?`, `fileSize?`, `status` (IN_PROGRESS / SUCCESS / FAILED / RESTORED), `errorMessage?`, `created_at`                                                           |
+| `RecoveryCode`          | `id`, `user_id`, `code_hash` (SHA-256), `used_at?`, `created_at`; unique (`user_id`, `code_hash`)                                                                                              |
+| `ActivityLog`           | `id`, `org_id`, `user_id?`, `email`, `action`, `detail?` (varchar 300), `created_at`; index (`org_id`, `created_at`)                                                                              |
 
-When an organization is deleted, its memberships, API key, subscription, jobs, sub-jobs, comments and reports are also deleted (cascade). Every query on organization data uses the `org_id` from the verified token, never from the request.
+When an organization is deleted, its memberships, API key, subscription, activity log, jobs, sub-jobs, comments and reports are also deleted (cascade). Every query on organization data uses the `org_id` from the verified token, never from the request.
 
 ## Features List
 
