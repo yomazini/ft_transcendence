@@ -7,12 +7,12 @@ export const metadata: Metadata = {
   description: "Terms of Service for RedditLens (v1.0).",
 };
 
-const CONTACT_EMAIL = "norehamza31@gmail.com";
+const CONTACT_URL = "https://github.com/yomazini/ft_transcendence/issues";
 
-function Mail() {
+function Contact() {
   return (
-    <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4">
-      {CONTACT_EMAIL}
+    <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+      our GitHub repository
     </a>
   );
 }
@@ -66,7 +66,7 @@ export default function TermsPage() {
             student project built by a team of five students at 1337 (42
             Network) as part of the 42 curriculum (project ft_transcendence).
             It is a learning project, not a company. You can reach us at{" "}
-            <Mail />.
+            <Contact />.
           </p>
         </Section>
 
@@ -157,7 +157,7 @@ export default function TermsPage() {
           <p>
             If you experience any billing errors, incorrect charges or
             payment-related issues, please contact our support team
-            at <Mail /> for assistance.
+            at <Contact /> for assistance.
           </p>
           <p>
             Nothing in this policy limits any refund rights provided
@@ -238,7 +238,7 @@ export default function TermsPage() {
 
         <Section n={15} title="Contact">
           <p>
-            Questions about these Terms: <Mail />.
+            Questions about these Terms: <Contact />.
           </p>
         </Section>
       </div>
