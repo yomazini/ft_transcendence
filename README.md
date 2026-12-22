@@ -8,6 +8,8 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 [![Stack](https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,nestjs,python,fastapi,postgres,redis,nginx,docker,prometheus,grafana,githubactions)](#technical-stack)
 
+**Contents:** [Description](#description) · [Screenshots](#screenshots) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources)
+
 
 ## Description
 
