@@ -203,6 +203,14 @@ When an organization is deleted, its memberships, API key, subscription, activit
 | API keys                         | an Admin makes or revokes the API key of the organization                                                                             | Hamza (page), Youssef (gateway), Mehdi (auth) |
 | Billing                          | Free / Premium / Extra plans, checkout with `stripe test-mode`, payment history, cancel; Admin only; the member limit is checked at invite | Hamza (feature), Mehdi (integration, limits)  |
 | Privacy Policy, Terms of Service | public pages, links in the footer, a checkbox at signup                                                                               | Hamza                                         |
+| Google OAuth                     | optional login with Google, same flow as 42; only verified emails; accounts linked by Google account id                               | Mehdi                                         |
+| 2FA recovery codes               | 8 single-use codes (hashed), sign in with one if the phone is lost, regenerate with a 2FA code, email when one is used                 | Mehdi                                         |
+| Activity log                     | logins, failed logins, 2FA, password, email, invites and role changes; Admins see the organization log, users see their own           | Mehdi                                         |
+| Comments page                    | all comments of a job with sentiment filter, search, sort, 25 per page, split bar, CSV export (spreadsheet-formula safe)               | Mehdi                                         |
+| Reddit links                     | the scraper saves each permalink; chat sources and comments open the original on Reddit                                               | Mehdi                                         |
+| Cited reports                    | Claude Sonnet by default; points whose citations do not exist and duplicate points are removed; a cut-off answer uses the fallback      | Mehdi                                         |
+| Copy as Markdown                 | copy a report in one click to paste in Notion, Slack or a document                                                                    | Mehdi                                         |
+| Rate limit                       | nginx: 30 API requests per minute per IP, burst 40; a rate-limited user stays signed in                                               | Mehdi                                         |
 
 ## Modules
 
