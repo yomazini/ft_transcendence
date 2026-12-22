@@ -30,6 +30,16 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 - Security: ModSecurity **WAF**, HashiCorp **Vault** for secrets, data isolation for each organization, HTTPS only.
 - Operations: **Prometheus + Grafana** (8 dashboards, 5 alert rules), **status page** (Gatus), daily database **backups** to MinIO and a **restore procedure**.
 
+### Screenshots
+
+| Dashboard | Every comment, with its sentiment |
+| --- | --- |
+| ![Dashboard with KPIs, sentiment and AI insights](.github/assets/dashboard.jpg) | ![Comments page with sentiment filter, search and Reddit links](.github/assets/comments.jpg) |
+| **Ask the comments (RAG chat)** | **Each source opens on Reddit** |
+| ![Chat answer with cited comments](.github/assets/chat.jpg) | ![Source comment with an Open on Reddit button](.github/assets/citation.jpg) |
+| **Landing page** | **Plans** |
+| ![Landing page](.github/assets/landing.jpg) | ![Billing page with Free, Premium and Extra plans](.github/assets/billing.jpg) |
+
 ## Instructions
 
 ### Prerequisites
