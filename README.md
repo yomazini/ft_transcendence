@@ -19,15 +19,16 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 **Key features**
 
-- Multi-tenant **organizations** with roles (Admin / Analyst / Viewer) and email invitations.
-- Email + password signup, **42 OAuth** login, **2FA (TOTP)**, password reset, change of email and password, GDPR export and account deletion.
+- Multi-tenant **organizations** with roles (Admin / Analyst / Viewer), email invitations and an **activity log** (logins, 2FA, password and team changes).
+- Email + password signup, **42 OAuth** and **Google** login (optional), **2FA (TOTP)** with one-time **recovery codes**, password reset, change of email and password, GDPR export and account deletion. Emails are case-insensitive and every email link works once.
 - **Jobs**: collect Reddit data by keyword, subreddit, post or user. The job status updates live in the browser (WebSocket).
-- **Analysis**: VADER sentiment score for each comment, and an average sentiment score for each report. 384-dimension embeddings in PostgreSQL (`pgvector`). The LLM writes the SWOT and Blue Ocean reports.
-- **RAG chat**: ask questions about the comments of a job. The answers cite their sources.
-- **Analytics dashboard**: charts, date range and sentiment filters, live updates, report viewer, **CSV / XLSX / JSON export**.
+- **Analysis**: VADER sentiment score for each comment, and an average sentiment score for each report. 384-dimension embeddings in PostgreSQL (`pgvector`). The LLM (Claude Sonnet through OpenRouter, Gemma as fallback) writes the SWOT and Blue Ocean reports; points that cite comments that do not exist are removed before saving.
+- **RAG chat**: ask questions about the comments of a job. The answers cite their sources, and each source opens the original comment **on Reddit**.
+- **Comments page**: every comment of a job with its sentiment, filters (positive / neutral / negative), search, sort, pages, a sentiment split bar and **CSV export**.
+- **Analytics dashboard**: charts, date range and sentiment filters, live updates, report viewer, **CSV / XLSX / JSON export**, **copy a report as Markdown**.
 - **Paid plans**: demo checkout with `stripe test-mode` (no real money). The plan limits the number of members.
 - **Public API** with an API key for each organization.
-- Security: ModSecurity **WAF**, HashiCorp **Vault** for secrets, data isolation for each organization, HTTPS only.
+- Security: ModSecurity **WAF**, HashiCorp **Vault** for secrets, data isolation for each organization, HTTPS only, **30 API requests per minute per IP** in nginx (burst 40).
 - Operations: **Prometheus + Grafana** (8 dashboards, 5 alert rules), **status page** (Gatus), daily database **backups** to MinIO and a **restore procedure**.
 
 ### Screenshots
