@@ -39,7 +39,7 @@ export function HeroSection() {
               size="lg"
               
             >
-              <Link href="https://www.linkedin.com/in/hamza-khairi-0383902b9/" target="_blank">
+              <Link href="https://github.com/yomazini/ft_transcendence" target="_blank" rel="noopener noreferrer">
                 Get in Touch
               </Link>
             </Button>
