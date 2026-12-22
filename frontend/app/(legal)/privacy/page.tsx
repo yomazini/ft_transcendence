@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Privacy Policy for RedditLens (v1.0).",
 };
 
-const CONTACT_EMAIL = "norehamza31@gmail.com";
+const CONTACT_URL = "https://github.com/yomazini/ft_transcendence/issues";
 const BACKUP_RETENTION = "30 days";
 
 const DATA_ROWS: { data: string; why: string; source: string }[] = [
@@ -43,13 +43,10 @@ const DATA_ROWS: { data: string; why: string; source: string }[] = [
   },
 ];
 
-function Mail() {
+function Contact() {
   return (
-    <a
-      href={`mailto:${CONTACT_EMAIL}`}
-      className="underline underline-offset-4"
-    >
-      {CONTACT_EMAIL}
+    <a href={CONTACT_URL} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+      our GitHub repository
     </a>
   );
 }
@@ -112,7 +109,7 @@ export default function PrivacyPage() {
             RedditLens is a student project built by a team of five students
             at 1337 (42 Network) for the ft_transcendence project. The team is
             responsible for the personal data processed by the Service.
-            Contact: <Mail />.
+            Contact: <Contact />.
           </p>
         </Section>
 
@@ -274,7 +271,7 @@ export default function PrivacyPage() {
               email is sent;
             </li>
             <li>
-              <Strong>object or ask a question</Strong> — write to <Mail />.
+              <Strong>object or ask a question</Strong> — open an issue on <Contact />.
             </li>
           </List>
 
@@ -299,7 +296,7 @@ export default function PrivacyPage() {
 
         <Section n={12} title="Contact">
           <p>
-            Questions about your data: <Mail />.
+            Questions about your data: <Contact />.
           </p>
         </Section>
       </div>
