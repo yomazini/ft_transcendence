@@ -122,6 +122,9 @@ async def health():
 
 @app.post("/rag/query", response_model=RagQueryResponse)
 async def query_rag(payload: RagQueryRequest):
+    if not payload.query.strip():
+        raise HTTPException(status_code=422, detail="Question cannot be blank")
+
     job = await get_job(payload.job_id)
     if not job:
         raise HTTPException(status_code=404, detail=f"Job {payload.job_id} not found")
