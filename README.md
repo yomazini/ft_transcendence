@@ -17,6 +17,10 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 **Goal:** give solo founders and small teams fast customer research ("what do customers really say?") at a low cost.
 
+## Demo
+
+[▶ Watch the demo](.github/assets/demo.mp4)
+
 **Key features**
 
 - Multi-tenant **organizations** with roles (Admin / Analyst / Viewer), email invitations and an **activity log** (logins, 2FA, password and team changes).
