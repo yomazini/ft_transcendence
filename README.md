@@ -20,8 +20,6 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 ## Demo
 
-[▶ Watch the demo](.github/assets/demo.mp4)
-
 
 https://github.com/user-attachments/assets/2599957e-bcf6-4d6c-ac18-e82254c9a538
 
