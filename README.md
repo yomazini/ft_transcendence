@@ -11,6 +11,7 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 **Contents:** [Description](#description) · [Screenshots](#screenshots) · [Instructions](#instructions) · [Team](#team-information) · [Project management](#project-management) · [Stack](#technical-stack) · [Database](#database-schema) · [Features](#features-list) · [Modules](#modules) · [Contributions](#individual-contributions) · [Resources](#resources) · [Contact](#contact)
 
 
+
 ## Description
 
 **RedditLens** (first named InsightFlow) changes public Reddit discussions into market insight. A founder types a subreddit, a keyword, a post or a user. The platform collects the comment threads and gives a sentiment score to each comment. It keeps the comments as vectors and sends the most relevant comments to an LLM. The LLM writes a **SWOT analysis** and a **Blue Ocean** strategy canvas. The founder can then **ask questions** about the data (RAG). The answers cite the original comments.
@@ -19,7 +20,11 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 ## Demo
 
-[ Watch the demo](.github/assets/demo.mp4)
+[▶ Watch the demo](.github/assets/demo.mp4)
+
+
+https://github.com/user-attachments/assets/2599957e-bcf6-4d6c-ac18-e82254c9a538
+
 
 **Key features**
 
