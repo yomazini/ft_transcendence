@@ -19,7 +19,7 @@ _This project has been created as part of the 42 curriculum by ymazini, eel-garo
 
 ## Demo
 
-[▶ Watch the demo](.github/assets/demo.mp4)
+[ Watch the demo](.github/assets/demo.mp4)
 
 **Key features**
 
